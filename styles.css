@@ -1,0 +1,661 @@
+/* ==========================================================================
+   myPortfolio - Stylesheet (styles.css)
+   Responsive Mobile & Desktop Styling, Theme Variables & Utility Classes
+   ========================================================================== */
+
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Monospace Financial Figures */
+.num-font {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Device-Specific Adaptive Adjustments (Set via JS DeviceDetector)
+   ========================================================================== */
+
+/* Reserve bottom space on mobile so the sticky bottom nav bar never covers content */
+body[data-device="mobile"] {
+  padding-bottom: calc(4.5rem + var(--safe-bottom));
+}
+
+body[data-device="mobile"] .chart-container {
+  min-height: 230px;
+}
+
+body[data-device="desktop"] .chart-container,
+body[data-device="tablet"] .chart-container {
+  min-height: 280px;
+}
+
+/* Mobile Bottom Navigation Safe Area */
+.mobile-bottom-nav {
+  padding-bottom: var(--safe-bottom);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.dark .mobile-bottom-nav {
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   Responsive Data Tables & Sticky First Column for Mobile
+   ========================================================================== */
+
+.table-responsive-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Keep the Ticker/Asset column pinned on horizontal scroll on small screens */
+@media (max-width: 768px) {
+  .sticky-col-mobile {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background-color: #ffffff;
+    box-shadow: 2px 0 6px -2px rgba(0, 0, 0, 0.08);
+  }
+
+  .dark .sticky-col-mobile {
+    background-color: #111827;
+    box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.5);
+  }
+
+  thead .sticky-col-mobile {
+    background-color: #f8fafc;
+  }
+
+  .dark thead .sticky-col-mobile {
+    background-color: #1e293b;
+  }
+
+  /* Bottom-sheet style modals on mobile devices */
+  .modal-backdrop {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+
+  .modal-card {
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    max-height: 92vh !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+/* ==========================================================================
+   Price Update Animations & Loading States
+   ========================================================================== */
+
+@keyframes flashGreen {
+  0% { background-color: rgba(16, 185, 129, 0.35); }
+  100% { background-color: transparent; }
+}
+
+@keyframes flashRed {
+  0% { background-color: rgba(244, 63, 94, 0.35); }
+  100% { background-color: transparent; }
+}
+
+.flash-up {
+  animation: flashGreen 1.2s ease-out;
+}
+
+.flash-down {
+  animation: flashRed 1.2s ease-out;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.6);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.45);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.75);
+}
+
+/* Hide scrollbar for clean horizontal pill navs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Collapsible Sector Group Headers in Holdings Table (v3.1.0) */
+.sector-group-header {
+  transition: background-color 0.15s ease;
+}
+
+@media (max-width: 768px) {
+  .sector-group-header .sticky-col-mobile {
+    z-index: 12;
+  }
+}
+
+
+/* ==========================================================================
+   v3.1.3 Mobile Compact Typography & Full-Width Zoom-Out Layout Fixes
+   ========================================================================== */
+
+:root {
+  --unpaid-dividend-color: #f59e0b;
+}
+
+.dark {
+  --unpaid-dividend-color: #fbbf24;
+}
+
+.unpaid-dividend-amount {
+  color: var(--unpaid-dividend-color) !important;
+}
+
+html, body {
+  width: 100%;
+  min-width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+}
+
+header, main {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+  /* Scale root font size down on mobile so more content fits on screen */
+  html {
+    font-size: 13.5px;
+  }
+
+  body[data-device="mobile"] {
+    padding-bottom: calc(3.6rem + var(--safe-bottom));
+  }
+
+  body[data-device="mobile"] .chart-container {
+    min-height: 195px;
+  }
+
+  /* Prevent KPI figures (e.g. HK$2,010,992.32) from ever clipping inside mobile 2-col cards */
+  #kpi-portfolio-value,
+  #kpi-cash-balance,
+  #kpi-cost-basis,
+  #kpi-unrealized-val,
+  #kpi-realized-val,
+  #kpi-dividends-val {
+    font-size: 0.92rem !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.03em !important;
+    white-space: nowrap;
+  }
+
+  /* Compact table typography & padding on mobile to show more columns/rows */
+  .table-responsive-wrapper table {
+    font-size: 0.72rem !important;
+  }
+
+  .table-responsive-wrapper th,
+  .table-responsive-wrapper td {
+    padding: 0.35rem 0.45rem !important;
+  }
+}
+
+
+@media (max-width: 640px) {
+  .sticky-col-mobile {
+    max-width: 142px !important;
+    min-width: 122px !important;
+    width: 134px !important;
+    overflow: hidden;
+  }
+}
+
+
+/* ==========================================================================
+   v3.1.5 Dark Grey Row Selection Highlight (High Contrast for Dark & Light Mode)
+   ========================================================================== */
+
+tr.selected-table-row,
+tr.selected-table-row > td,
+tr.selected-table-row > td.sticky-col-mobile {
+  background-color: #cbd5e1 !important;
+}
+
+.dark tr.selected-table-row,
+.dark tr.selected-table-row > td,
+.dark tr.selected-table-row > td.sticky-col-mobile {
+  background-color: #1e293b !important; /* Dark slate grey (#1e293b) for high-contrast text readability */
+}
+
+.dark tr.selected-table-row:hover,
+.dark tr.selected-table-row:hover > td,
+.dark tr.selected-table-row:hover > td.sticky-col-mobile {
+  background-color: #334155 !important;
+}
+
+
+/* ==========================================================================
+   v3.1.8 Tall Stock Historical Chart & External Legend Styling
+   ========================================================================== */
+.stock-history-chart-box {
+  height: 280px !important;
+  min-height: 280px !important;
+}
+
+@media (min-width: 641px) {
+  .stock-history-chart-box {
+    height: 390px !important;
+    min-height: 390px !important;
+  }
+}
+
+/* ==========================================================================
+   v3.2.0 Ultra-Compact Trades & Dividend Payout Log Table Rows
+   Ensures all 20 paginated rows fit on a single mobile viewport without scrolling
+   ========================================================================== */
+.compact-log-table thead th {
+  padding-top: 0.35rem !important;
+  padding-bottom: 0.35rem !important;
+  line-height: 1.15 !important;
+}
+
+.compact-log-table tbody td {
+  padding-top: 0.24rem !important;
+  padding-bottom: 0.24rem !important;
+  line-height: 1.18 !important;
+}
+
+@media (max-width: 640px) {
+  .compact-log-table thead th {
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+    padding-left: 0.35rem !important;
+    padding-right: 0.35rem !important;
+    font-size: 0.64rem !important;
+    line-height: 1.1 !important;
+  }
+
+  .compact-log-table tbody td {
+    padding-top: 0.13rem !important;
+    padding-bottom: 0.13rem !important;
+    padding-left: 0.35rem !important;
+    padding-right: 0.35rem !important;
+    font-size: 0.68rem !important;
+    line-height: 1.12 !important;
+  }
+
+  .compact-log-table tbody td button {
+    padding: 0.05rem 0.2rem !important;
+    line-height: 1 !important;
+  }
+}
+
+/* ==========================================================================
+   v3.2.1 Full-Width Desktop, Always-Visible Sticky Top Header & Tab Bar,
+   Desktop + Mobile Freeze-Pane First Column, Fixed-Height Scrollable
+   Holdings/Watchlist Tables, and Global Compact Table Row Margins
+   ========================================================================== */
+
+/* 1. Always-visible App Title Bar + Tab Bar at the top during vertical scroll */
+header#app-top-header,
+body > header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 45 !important;
+}
+
+/* Reserve top space on <main> matching the fixed header (Title Bar on mobile, Title + Tab Bar on md+ desktop) */
+main#app-main-container,
+body > main {
+  padding-top: 3.6rem !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+@media (min-width: 768px) {
+  main#app-main-container,
+  body > main {
+    padding-top: 7.25rem !important;
+  }
+}
+
+/* 2. Freeze-pane first column (.sticky-col-mobile) on BOTH PC Desktop and Mobile */
+th.sticky-col-mobile,
+td.sticky-col-mobile {
+  position: sticky !important;
+  left: 0 !important;
+  z-index: 15 !important;
+  background-color: #ffffff;
+  box-shadow: 2px 0 6px -2px rgba(0, 0, 0, 0.12);
+  border-right: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.dark th.sticky-col-mobile,
+.dark td.sticky-col-mobile {
+  background-color: #111827;
+  box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.55);
+  border-right: 1px solid rgba(51, 65, 85, 0.85);
+}
+
+/* Keep hovered regular rows opaque in the frozen first column */
+tbody tr:hover > td.sticky-col-mobile {
+  background-color: #f8fafc !important;
+}
+
+.dark tbody tr:hover > td.sticky-col-mobile {
+  background-color: #1e293b !important;
+}
+
+/* Keep sector group headers opaque and elevated in the frozen first column */
+tr.sector-group-header > td.sticky-col-mobile {
+  z-index: 18 !important;
+  background-color: #f1f5f9 !important;
+}
+
+.dark tr.sector-group-header > td.sticky-col-mobile {
+  background-color: #1e293b !important;
+}
+
+tr.sector-group-header.etf-sector-row > td.sticky-col-mobile {
+  background-color: #ecfdf5 !important;
+}
+
+.dark tr.sector-group-header.etf-sector-row > td.sticky-col-mobile {
+  background-color: #0f172a !important;
+}
+
+/* Keep table header row sticky at top during vertical table scroll, and top-left corner cell pinned at (top:0, left:0) */
+.scrollable-portfolio-table-box thead th,
+.table-responsive-wrapper thead th {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 22 !important;
+  background-color: #f8fafc !important;
+  box-shadow: 0 1px 0 rgba(226, 232, 240, 1);
+}
+
+.dark .scrollable-portfolio-table-box thead th,
+.dark .table-responsive-wrapper thead th {
+  background-color: #1e293b !important;
+  box-shadow: 0 1px 0 rgba(51, 65, 85, 1);
+}
+
+.scrollable-portfolio-table-box thead th.sticky-col-mobile,
+.table-responsive-wrapper thead th.sticky-col-mobile {
+  position: sticky !important;
+  top: 0 !important;
+  left: 0 !important;
+  z-index: 32 !important;
+  background-color: #f8fafc !important;
+}
+
+.dark .scrollable-portfolio-table-box thead th.sticky-col-mobile,
+.dark .table-responsive-wrapper thead th.sticky-col-mobile {
+  background-color: #1e293b !important;
+}
+
+/* 3. Halved fixed-height scrollable viewport for Holdings & Watchlist tables (v3.2.3 - 0.5x height) */
+.scrollable-portfolio-table-box {
+  width: 100%;
+  max-height: calc((100vh - 255px) * 0.5) !important;
+  height: calc((100vh - 255px) * 0.5) !important;
+  min-height: 200px !important;
+  overflow-y: auto !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.scrollable-portfolio-table-box table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+@media (max-width: 640px) {
+  .scrollable-portfolio-table-box {
+    max-height: calc((100vh - 245px) * 0.5) !important;
+    height: calc((100vh - 245px) * 0.5) !important;
+    min-height: 170px !important;
+  }
+}
+
+/* Visible vertical & horizontal scrollbars for table containers */
+.scrollable-portfolio-table-box::-webkit-scrollbar,
+.table-responsive-wrapper::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scrollable-portfolio-table-box::-webkit-scrollbar-thumb,
+.table-responsive-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.55);
+  border-radius: 4px;
+}
+
+.scrollable-portfolio-table-box::-webkit-scrollbar-thumb:hover,
+.table-responsive-wrapper::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.85);
+}
+
+/* 4. Global Compact Row Top & Bottom Margins across ALL tables in the app
+      (matching Transaction Audit Log & Dividend Payout Logs) */
+table thead th,
+.compact-log-table thead th {
+  padding-top: 0.35rem !important;
+  padding-bottom: 0.35rem !important;
+  line-height: 1.15 !important;
+}
+
+table tbody td,
+.compact-log-table tbody td {
+  padding-top: 0.24rem !important;
+  padding-bottom: 0.24rem !important;
+  line-height: 1.18 !important;
+}
+
+@media (max-width: 640px) {
+  table thead th,
+  .compact-log-table thead th {
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+    padding-left: 0.35rem !important;
+    padding-right: 0.35rem !important;
+    font-size: 0.64rem !important;
+    line-height: 1.1 !important;
+  }
+
+  table tbody td,
+  .compact-log-table tbody td {
+    padding-top: 0.13rem !important;
+    padding-bottom: 0.13rem !important;
+    padding-left: 0.35rem !important;
+    padding-right: 0.35rem !important;
+    font-size: 0.68rem !important;
+    line-height: 1.12 !important;
+  }
+
+  table tbody td button,
+  .compact-log-table tbody td button {
+    padding: 0.05rem 0.2rem !important;
+    line-height: 1 !important;
+  }
+}
+
+/* Keep Top Portfolio Total Row opaque in frozen first column (v3.2.4) */
+tr.portfolio-total-row > td.sticky-col-mobile {
+  z-index: 20 !important;
+  background-color: #eef2ff !important;
+}
+
+.dark tr.portfolio-total-row > td.sticky-col-mobile {
+  background-color: #0f172a !important;
+}
+
+/* U1: Sortable table headers */
+th[data-sort-col] {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+th[data-sort-col]:hover {
+  color: #10b981 !important;
+}
+
+/* U6: Compact / Essential View for Holdings & Watchlist */
+table.compact-view-active .col-quant-extra {
+  display: none !important;
+}
+
+/* ==========================================================================
+   A6: Obsidian FinTech Depth, Glassmorphism & Micro-Animations
+   ========================================================================== */
+
+.dark body {
+  background-color: #080c14;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.04) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.04) 0px, transparent 50%);
+}
+
+.dark .bg-dark-card {
+  background-color: #0f172a;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tab-pane:not(.hidden) {
+  animation: tabFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-backdrop:not(.hidden) .modal-card {
+  animation: modalScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==========================================================================
+   A4: Sticky Glass Headers & Table Action Capsule
+   ========================================================================== */
+
+.scrollable-portfolio-table-box {
+  position: relative;
+}
+
+.scrollable-portfolio-table-box table thead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: rgba(248, 250, 252, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.dark .scrollable-portfolio-table-box table thead {
+  background-color: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.table-action-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background-color: rgba(241, 245, 249, 0.7);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  transition: all 0.15s ease;
+}
+
+.dark .table-action-capsule {
+  background-color: rgba(30, 41, 59, 0.7);
+  border: 1px solid rgba(51, 65, 85, 0.85);
+}
+
+tr:hover .table-action-capsule {
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* v3.6.0 Holdings Column View Presets */
+table.preset-overview-active th:not(.sticky-col-mobile):not(.col-always):not(.col-g-overview),
+table.preset-overview-active td:not(.sticky-col-mobile):not(.col-always):not(.col-g-overview) {
+  display: none !important;
+}
+table.preset-pnl-active th:not(.sticky-col-mobile):not(.col-always):not(.col-g-pnl),
+table.preset-pnl-active td:not(.sticky-col-mobile):not(.col-always):not(.col-g-pnl) {
+  display: none !important;
+}
+table.preset-targets-active th:not(.sticky-col-mobile):not(.col-always):not(.col-g-targets),
+table.preset-targets-active td:not(.sticky-col-mobile):not(.col-always):not(.col-g-targets) {
+  display: none !important;
+}
+
+/* v1.1.0 MPP-1101: Responsive Mobile 100dvh Viewport Compliance */
+html, body { min-height: 100dvh; }
