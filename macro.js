@@ -1,27 +1,27 @@
-// Version: 1.1.0 | Last Modified: 2026-12-06 10:42 HKT | File: macro.js | App: myPortfolioPro
+// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: macro.js | App: myPortfolioPro
 /**
  * File: macro.js
- * Description: FRED Macroeconomic Regime Dashboard (10Y-2Y Yield Curve, CPI/PCE,
- *              Unemployment, Fed Funds, HY OAS, VIX, DXY, Gold). Zero-Synthetic-Data compliant.
+ * Description: Live FRED & Market Proxy Macro Regime Dashboard (^TNX, ^IRX, ^VIX,
+ *              DX-Y.NYB, GC=F, CL=F, HYG/TLT). Zero-Synthetic-Data compliant.
  */
 window.PortfolioProMacro = (function () {
   'use strict';
 
   const MACRO_SERIES = [
-    { id: 'T10Y2Y', label: '10Y-2Y Spread' },
-    { id: 'CPIAUCSL', label: 'CPI YoY' },
-    { id: 'PCEPI', label: 'PCE YoY' },
-    { id: 'UNRATE', label: 'Unemployment' },
-    { id: 'FEDFUNDS', label: 'Fed Funds' },
-    { id: 'BAMLH0A0HYM2', label: 'HY OAS Spread' },
-    { id: 'VIXCLS', label: 'CBOE VIX' },
-    { id: 'DTWEXBGS', label: 'US Dollar (DXY)' },
-    { id: 'GOLD', label: 'Gold Spot' }
+    { id: 'T10Y2Y', label: '10Y-3M Curve Proxy' },
+    { id: '^TNX', label: 'US 10Y Yield' },
+    { id: '^IRX', label: 'US 3M T-Bill' },
+    { id: '^VIX', label: 'CBOE VIX' },
+    { id: 'DX-Y.NYB', label: 'US Dollar (DXY)' },
+    { id: 'GC=F', label: 'Gold Futures' },
+    { id: 'CL=F', label: 'WTI Crude' },
+    { id: 'HYG', label: 'HY Credit ETF' },
+    { id: 'TLT', label: '20Y+ Treasury ETF' }
   ];
 
   function computeMacroRegime(metrics) {
     if (!metrics || typeof metrics.yieldCurve10y2y !== 'number' || typeof metrics.vix !== 'number') {
-      return { ok: false, regime: 'Offline / Unverified', tone: 'slate', summary: 'Live FRED macro series unavailable offline.' };
+      return { ok: false, regime: 'Offline / Unverified', tone: 'slate', summary: 'Live FRED & market macro series unavailable offline.' };
     }
     const yc = metrics.yieldCurve10y2y;
     const vix = metrics.vix;
@@ -35,6 +35,37 @@ window.PortfolioProMacro = (function () {
     return { ok: true, regime: 'Expansion', tone: 'emerald', summary: 'Positive curve slope with contained volatility.' };
   }
 
+  async function fetchMacroRegimeData() {
+    if (typeof fetch !== 'function') return null;
+    const workerBase = (typeof window !== 'undefined' && window.CLOUDFLARE_WORKER_URL) || 'https://myportfolio-quotes.pages.dev';
+    const symbols = ['^TNX', '^IRX', '^VIX', 'DX-Y.NYB', 'GC=F', 'CL=F', 'HYG', 'TLT'];
+    const seriesValues = {};
+    await Promise.all(symbols.map(async (sym) => {
+      const target = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=5d&interval=1d';
+      try {
+        const resp = await fetch(workerBase + '/?url=' + encodeURIComponent(target));
+        if (!resp.ok) return;
+        const json = await resp.json();
+        const res = json && json.chart && json.chart.result && json.chart.result[0];
+        const meta = res && res.meta;
+        if (meta && typeof meta.regularMarketPrice === 'number') {
+          seriesValues[sym] = Number(meta.regularMarketPrice.toFixed(2));
+        }
+      } catch (e) {}
+    }));
+    const tnx = seriesValues['^TNX'];
+    const irx = seriesValues['^IRX'];
+    const vix = seriesValues['^VIX'];
+    if (typeof tnx === 'number' && typeof irx === 'number') {
+      seriesValues.T10Y2Y = Number((tnx - irx).toFixed(2));
+    }
+    if (Object.keys(seriesValues).length === 0) return null;
+    return {
+      metrics: { yieldCurve10y2y: seriesValues.T10Y2Y, vix },
+      seriesValues
+    };
+  }
+
   function renderMacroPanel(containerEl, macroPayload) {
     if (!containerEl) return;
     while (containerEl.firstChild) containerEl.removeChild(containerEl.firstChild);
@@ -46,7 +77,7 @@ window.PortfolioProMacro = (function () {
     hdr.className = 'flex flex-wrap items-center justify-between gap-2';
     const title = document.createElement('span');
     title.className = 'font-semibold text-sm text-emerald-400';
-    title.textContent = 'FRED Macro Regime Dashboard';
+    title.textContent = 'FRED & Market Proxy Macro Regime Dashboard';
     const badge = document.createElement('span');
     badge.className = 'px-2.5 py-0.5 rounded-full border border-slate-600 bg-slate-800 text-[11px] font-bold';
     badge.textContent = 'Regime: ' + regime.regime;
@@ -77,6 +108,7 @@ window.PortfolioProMacro = (function () {
   return {
     MACRO_SERIES,
     computeMacroRegime,
+    fetchMacroRegimeData,
     renderMacroPanel
   };
 })();

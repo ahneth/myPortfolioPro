@@ -1,8 +1,8 @@
-// Version: 1.0.0 | Last Modified: 2026-12-05 22:22 HKT | File: research.js | App: myPortfolioPro
+// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: research.js | App: myPortfolioPro
 /**
  * File: research.js
- * Description: Ticker Research Workbench — Multi-Horizon OHLCV, Volume & Technical Indicators
- *              (SMA 20/50/200, RSI 14, MACD, ATR 14) + Benchmark Overlays (SPY, QQQ, HSI).
+ * Description: Ticker Research Workbench — Live Worker/Yahoo OHLCV fetch(), Chart.js
+ *              Price/Volume/SMA20/SMA50/RSI14 rendering & Benchmark Overlays (SPY, QQQ, HSI).
  *              Enforces Zero-Synthetic-Data (honest empty state when offline/unavailable).
  */
 window.PortfolioProResearch = (function () {
@@ -11,6 +11,7 @@ window.PortfolioProResearch = (function () {
   const HORIZONS = ['1D', '1W', '1M', '6M', 'YTD', '1Y', '5Y', '15Y'];
   const BENCHMARKS = ['SPY', 'QQQ', 'HSI'];
   const INDICATORS = ['SMA20', 'SMA50', 'SMA200', 'RSI14', 'MACD', 'ATR14'];
+  let _chartInstance = null;
 
   function computeSMA(values, period) {
     if (!Array.isArray(values) || period <= 0) return [];
@@ -100,6 +101,25 @@ window.PortfolioProResearch = (function () {
     return out;
   }
 
+  async function _fetchChartJson(targetUrl) {
+    const workerBase = (typeof window !== 'undefined' && window.CLOUDFLARE_WORKER_URL) || 'https://myportfolio-quotes.pages.dev';
+    const candidates = [
+      workerBase + '/?url=' + encodeURIComponent(targetUrl),
+      targetUrl
+    ];
+    let lastErr = null;
+    for (let i = 0; i < candidates.length; i++) {
+      try {
+        const resp = await fetch(candidates[i]);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return await resp.json();
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error('Fetch failed');
+  }
+
   async function fetchHistoricalOHLCV(ticker, horizon, benchmark) {
     const sym = String(ticker || '').trim().toUpperCase().replace(/[^A-Z0-9.-]/g, '');
     const h = HORIZONS.includes(horizon) ? horizon : '1Y';
@@ -112,9 +132,7 @@ window.PortfolioProResearch = (function () {
     const intervalMap = { '1D': '5m', '1W': '15m', '1M': '1d', '6M': '1d', 'YTD': '1d', '1Y': '1d', '5Y': '1wk', '15Y': '1mo' };
     const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=' + (rangeMap[h] || '1y') + '&interval=' + (intervalMap[h] || '1d');
     try {
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      const json = await resp.json();
+      const json = await _fetchChartJson(url);
       const res = json && json.chart && json.chart.result && json.chart.result[0];
       if (!res || !Array.isArray(res.timestamp)) throw new Error('Empty chart payload');
       const q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {};
@@ -136,30 +154,40 @@ window.PortfolioProResearch = (function () {
     if (!containerEl) return;
     while (containerEl.firstChild) containerEl.removeChild(containerEl.firstChild);
     const box = document.createElement('div');
-    box.className = 'p-4 rounded-xl border border-slate-700 bg-slate-900/70 text-slate-200 text-xs space-y-2';
+    box.className = 'p-4 rounded-xl border border-slate-700 bg-slate-900/70 text-slate-200 text-xs space-y-3';
     if (!payload || !payload.ok || !Array.isArray(payload.bars) || payload.bars.length === 0) {
       const msg = document.createElement('p');
       msg.className = 'text-slate-400';
-      msg.textContent = (payload && payload.reason) ? payload.reason : 'No OHLCV bars loaded yet. Search a ticker above to fetch live data.';
+      msg.textContent = (payload && payload.reason) ? payload.reason : 'No OHLCV bars loaded yet. Click Analyze Ticker to fetch live data.';
       box.appendChild(msg);
       containerEl.appendChild(box);
       return;
     }
     const closes = payload.bars.map((b) => b.close);
-    const last = closes[closes.length - 1];
     const sma20 = computeSMA(closes, 20);
+    const sma50 = computeSMA(closes, 50);
     const rsi = computeRSI(closes, 14);
     const macd = computeMACD(closes);
     const atr = computeATR(payload.bars, 14);
+
     const title = document.createElement('div');
     title.className = 'font-semibold text-sm text-sky-400';
-    title.textContent = payload.ticker + ' (' + payload.horizon + ' vs ' + payload.benchmark + ') — Last: ' + last.toFixed(2);
+    title.textContent = payload.ticker + ' (' + payload.horizon + ' vs ' + payload.benchmark + ') — Last: ' + closes[closes.length - 1].toFixed(2);
+    box.appendChild(title);
+
+    const canvasWrap = document.createElement('div');
+    canvasWrap.className = 'w-full h-56 relative';
+    const canvas = document.createElement('canvas');
+    canvas.id = 'mpp-research-chart-canvas';
+    canvasWrap.appendChild(canvas);
+    box.appendChild(canvasWrap);
+
     const metrics = document.createElement('div');
     metrics.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-mono text-[11px]';
     const items = [
       ['SMA 20', sma20[sma20.length - 1] !== null ? sma20[sma20.length - 1] : 'N/A'],
+      ['SMA 50', sma50[sma50.length - 1] !== null ? sma50[sma50.length - 1] : 'N/A'],
       ['RSI (14)', rsi[rsi.length - 1] !== null ? rsi[rsi.length - 1] : 'N/A'],
-      ['MACD', macd.macd.length ? macd.macd[macd.macd.length - 1] : 'N/A'],
       ['ATR (14)', atr[atr.length - 1] !== null ? atr[atr.length - 1] : 'N/A']
     ];
     items.forEach(([lbl, val]) => {
@@ -175,9 +203,32 @@ window.PortfolioProResearch = (function () {
       cell.appendChild(v);
       metrics.appendChild(cell);
     });
-    box.appendChild(title);
     box.appendChild(metrics);
     containerEl.appendChild(box);
+
+    if (typeof window !== 'undefined' && typeof window.Chart === 'function') {
+      try {
+        if (_chartInstance && typeof _chartInstance.destroy === 'function') _chartInstance.destroy();
+        const labels = payload.bars.map((b) => new Date(b.t).toLocaleDateString());
+        _chartInstance = new window.Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: payload.ticker + ' Close', data: closes, borderColor: '#38bdf8', borderWidth: 2, pointRadius: 0, tension: 0.15 },
+              { label: 'SMA 20', data: sma20, borderColor: '#f59e0b', borderWidth: 1.5, pointRadius: 0, spanGaps: true },
+              { label: 'SMA 50', data: sma50, borderColor: '#a855f7', borderWidth: 1.5, pointRadius: 0, spanGaps: true }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 10 } } },
+            scales: { x: { ticks: { color: '#94a3b8', maxTicksLimit: 6 } }, y: { ticks: { color: '#94a3b8' } } }
+          }
+        });
+      } catch (e) {}
+    }
   }
 
   return {

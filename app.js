@@ -3080,6 +3080,26 @@ function switchTab(target) {
   });
 
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+  const PORTFOLIO_SUBTABS = ['dashboard', 'holdings', 'watchlist', 'dividends', 'transactions', 'settings'];
+  const subStrip = document.getElementById('mpp-mobile-portfolio-submenu');
+  if (subStrip) {
+    const isPortSub = PORTFOLIO_SUBTABS.includes(target);
+    subStrip.classList.toggle('hidden', !isPortSub);
+    subStrip.querySelectorAll('[data-subtab]').forEach(btn => {
+      const active = btn.getAttribute('data-subtab') === target;
+      btn.classList.toggle('bg-sky-600', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('bg-slate-800', !active);
+      btn.classList.toggle('text-slate-300', !active);
+    });
+    if (isPortSub && target !== 'dashboard') {
+      document.querySelectorAll('.mobile-bottom-nav .nav-tab[data-tab="dashboard"]').forEach(b => {
+        b.classList.add('active', 'text-brand-600', 'dark:text-brand-400');
+        b.classList.remove('text-slate-500', 'dark:text-slate-400');
+      });
+    }
+  }
+
   const pane = document.getElementById(`tab-content-${target}`);
   if (pane) pane.classList.remove('hidden');
   const kpiSec = document.getElementById('kpi-summary-section');

@@ -542,7 +542,18 @@ body > header {
   z-index: 45 !important;
 }
 
-/* Reserve top space on <main> matching the fixed header (Title Bar on mobile, Title + Tab Bar on md+ desktop) */
+/* Reserve top space on <main>
+
+    <!-- MPP-P0-NAV-01: 1-Tap Mobile Portfolio Sub-Menu (All 6 Preexisting Pages) -->
+    <div id="mpp-mobile-portfolio-submenu" class="md:hidden sticky top-14 z-30 flex items-center gap-1.5 overflow-x-auto py-1.5 px-2 rounded-xl bg-slate-900/95 border border-slate-700/80 backdrop-blur">
+      <button type="button" data-subtab="dashboard" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-semibold whitespace-nowrap">Dashboard</button>
+      <button type="button" data-subtab="holdings" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Holdings</button>
+      <button type="button" data-subtab="watchlist" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Watchlist</button>
+      <button type="button" data-subtab="dividends" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Dividends</button>
+      <button type="button" data-subtab="transactions" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Transactions</button>
+      <button type="button" data-subtab="settings" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Settings</button>
+    </div>
+ matching the fixed header (Title Bar on mobile, Title + Tab Bar on md+ desktop) */
 main#app-main-container,
 body > main {
   padding-top: 3.6rem !important;
@@ -2855,7 +2866,7 @@ html, body { min-height: 100dvh; }
 
 
     <!-- TAB: RESEARCH WORKBENCH (Phase 1 v1.0.0) -->
-    <div id="tab-content-research" class="tab-content hidden space-y-4">
+    <div id="tab-content-research" class="tab-pane hidden space-y-4">
       <div id="mpp-educational-disclaimer" role="note" class="p-3 rounded-xl border border-amber-500/40 bg-amber-950/30 text-amber-200 text-xs font-medium">
         Educational &amp; Research Tool Only — Not investment, financial, legal, or tax advice. Verify all figures against official SEC EDGAR filings.
       </div>
@@ -2877,7 +2888,7 @@ html, body { min-height: 100dvh; }
     </div>
 
     <!-- TAB: SECTORS (Phase 2 Planned) -->
-    <div id="tab-content-sectors" class="tab-content hidden space-y-4">
+    <div id="tab-content-sectors" class="tab-pane hidden space-y-4">
       <div class="p-4 rounded-xl border border-amber-500/40 bg-amber-950/30 text-amber-200 text-xs font-medium">
         Educational &amp; Research Tool Only — Not investment, financial, legal, or tax advice.
       </div>
@@ -2885,7 +2896,7 @@ html, body { min-height: 100dvh; }
     </div>
 
     <!-- TAB: MACRO (Phase 3 Planned) -->
-    <div id="tab-content-macro" class="tab-content hidden space-y-4">
+    <div id="tab-content-macro" class="tab-pane hidden space-y-4">
       <div class="p-4 rounded-xl border border-amber-500/40 bg-amber-950/30 text-amber-200 text-xs font-medium">
         Educational &amp; Research Tool Only — Not investment, financial, legal, or tax advice.
       </div>
@@ -2893,7 +2904,7 @@ html, body { min-height: 100dvh; }
     </div>
 
     <!-- TAB: QUANT LAB (Phase 4 Planned) -->
-    <div id="tab-content-quant" class="tab-content hidden space-y-4">
+    <div id="tab-content-quant" class="tab-pane hidden space-y-4">
       <div class="p-4 rounded-xl border border-amber-500/40 bg-amber-950/30 text-amber-200 text-xs font-medium">
         Educational &amp; Research Tool Only — Not investment, financial, legal, or tax advice.
       </div>
@@ -17481,6 +17492,26 @@ function switchTab(target) {
   });
 
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+  const PORTFOLIO_SUBTABS = ['dashboard', 'holdings', 'watchlist', 'dividends', 'transactions', 'settings'];
+  const subStrip = document.getElementById('mpp-mobile-portfolio-submenu');
+  if (subStrip) {
+    const isPortSub = PORTFOLIO_SUBTABS.includes(target);
+    subStrip.classList.toggle('hidden', !isPortSub);
+    subStrip.querySelectorAll('[data-subtab]').forEach(btn => {
+      const active = btn.getAttribute('data-subtab') === target;
+      btn.classList.toggle('bg-sky-600', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('bg-slate-800', !active);
+      btn.classList.toggle('text-slate-300', !active);
+    });
+    if (isPortSub && target !== 'dashboard') {
+      document.querySelectorAll('.mobile-bottom-nav .nav-tab[data-tab="dashboard"]').forEach(b => {
+        b.classList.add('active', 'text-brand-600', 'dark:text-brand-400');
+        b.classList.remove('text-slate-500', 'dark:text-slate-400');
+      });
+    }
+  }
+
   const pane = document.getElementById(`tab-content-${target}`);
   if (pane) pane.classList.remove('hidden');
   const kpiSec = document.getElementById('kpi-summary-section');
@@ -20529,12 +20560,12 @@ window.updateBackupAgeBadge = updateBackupAgeBadge;
 </script>
 
 <script>
-// myPortfolioPro v1.0.0 Phase 1 Modules (Inlined for Standalone Parity)
-// Version: 1.0.0 | Last Modified: 2026-12-05 22:22 HKT | File: js/research.js | App: myPortfolioPro
+// myPortfolioPro v1.1.1 Phase 1+2 Modules (Inlined for Standalone Parity)
+// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: research.js | App: myPortfolioPro
 /**
- * File: js/research.js
- * Description: Ticker Research Workbench — Multi-Horizon OHLCV, Volume & Technical Indicators
- *              (SMA 20/50/200, RSI 14, MACD, ATR 14) + Benchmark Overlays (SPY, QQQ, HSI).
+ * File: research.js
+ * Description: Ticker Research Workbench — Live Worker/Yahoo OHLCV fetch(), Chart.js
+ *              Price/Volume/SMA20/SMA50/RSI14 rendering & Benchmark Overlays (SPY, QQQ, HSI).
  *              Enforces Zero-Synthetic-Data (honest empty state when offline/unavailable).
  */
 window.PortfolioProResearch = (function () {
@@ -20543,6 +20574,7 @@ window.PortfolioProResearch = (function () {
   const HORIZONS = ['1D', '1W', '1M', '6M', 'YTD', '1Y', '5Y', '15Y'];
   const BENCHMARKS = ['SPY', 'QQQ', 'HSI'];
   const INDICATORS = ['SMA20', 'SMA50', 'SMA200', 'RSI14', 'MACD', 'ATR14'];
+  let _chartInstance = null;
 
   function computeSMA(values, period) {
     if (!Array.isArray(values) || period <= 0) return [];
@@ -20632,6 +20664,25 @@ window.PortfolioProResearch = (function () {
     return out;
   }
 
+  async function _fetchChartJson(targetUrl) {
+    const workerBase = (typeof window !== 'undefined' && window.CLOUDFLARE_WORKER_URL) || 'https://myportfolio-quotes.pages.dev';
+    const candidates = [
+      workerBase + '/?url=' + encodeURIComponent(targetUrl),
+      targetUrl
+    ];
+    let lastErr = null;
+    for (let i = 0; i < candidates.length; i++) {
+      try {
+        const resp = await fetch(candidates[i]);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return await resp.json();
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error('Fetch failed');
+  }
+
   async function fetchHistoricalOHLCV(ticker, horizon, benchmark) {
     const sym = String(ticker || '').trim().toUpperCase().replace(/[^A-Z0-9.-]/g, '');
     const h = HORIZONS.includes(horizon) ? horizon : '1Y';
@@ -20644,9 +20695,7 @@ window.PortfolioProResearch = (function () {
     const intervalMap = { '1D': '5m', '1W': '15m', '1M': '1d', '6M': '1d', 'YTD': '1d', '1Y': '1d', '5Y': '1wk', '15Y': '1mo' };
     const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=' + (rangeMap[h] || '1y') + '&interval=' + (intervalMap[h] || '1d');
     try {
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      const json = await resp.json();
+      const json = await _fetchChartJson(url);
       const res = json && json.chart && json.chart.result && json.chart.result[0];
       if (!res || !Array.isArray(res.timestamp)) throw new Error('Empty chart payload');
       const q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {};
@@ -20668,30 +20717,40 @@ window.PortfolioProResearch = (function () {
     if (!containerEl) return;
     while (containerEl.firstChild) containerEl.removeChild(containerEl.firstChild);
     const box = document.createElement('div');
-    box.className = 'p-4 rounded-xl border border-slate-700 bg-slate-900/70 text-slate-200 text-xs space-y-2';
+    box.className = 'p-4 rounded-xl border border-slate-700 bg-slate-900/70 text-slate-200 text-xs space-y-3';
     if (!payload || !payload.ok || !Array.isArray(payload.bars) || payload.bars.length === 0) {
       const msg = document.createElement('p');
       msg.className = 'text-slate-400';
-      msg.textContent = (payload && payload.reason) ? payload.reason : 'No OHLCV bars loaded yet. Search a ticker above to fetch live data.';
+      msg.textContent = (payload && payload.reason) ? payload.reason : 'No OHLCV bars loaded yet. Click Analyze Ticker to fetch live data.';
       box.appendChild(msg);
       containerEl.appendChild(box);
       return;
     }
     const closes = payload.bars.map((b) => b.close);
-    const last = closes[closes.length - 1];
     const sma20 = computeSMA(closes, 20);
+    const sma50 = computeSMA(closes, 50);
     const rsi = computeRSI(closes, 14);
     const macd = computeMACD(closes);
     const atr = computeATR(payload.bars, 14);
+
     const title = document.createElement('div');
     title.className = 'font-semibold text-sm text-sky-400';
-    title.textContent = payload.ticker + ' (' + payload.horizon + ' vs ' + payload.benchmark + ') — Last: ' + last.toFixed(2);
+    title.textContent = payload.ticker + ' (' + payload.horizon + ' vs ' + payload.benchmark + ') — Last: ' + closes[closes.length - 1].toFixed(2);
+    box.appendChild(title);
+
+    const canvasWrap = document.createElement('div');
+    canvasWrap.className = 'w-full h-56 relative';
+    const canvas = document.createElement('canvas');
+    canvas.id = 'mpp-research-chart-canvas';
+    canvasWrap.appendChild(canvas);
+    box.appendChild(canvasWrap);
+
     const metrics = document.createElement('div');
     metrics.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-mono text-[11px]';
     const items = [
       ['SMA 20', sma20[sma20.length - 1] !== null ? sma20[sma20.length - 1] : 'N/A'],
+      ['SMA 50', sma50[sma50.length - 1] !== null ? sma50[sma50.length - 1] : 'N/A'],
       ['RSI (14)', rsi[rsi.length - 1] !== null ? rsi[rsi.length - 1] : 'N/A'],
-      ['MACD', macd.macd.length ? macd.macd[macd.macd.length - 1] : 'N/A'],
       ['ATR (14)', atr[atr.length - 1] !== null ? atr[atr.length - 1] : 'N/A']
     ];
     items.forEach(([lbl, val]) => {
@@ -20707,9 +20766,32 @@ window.PortfolioProResearch = (function () {
       cell.appendChild(v);
       metrics.appendChild(cell);
     });
-    box.appendChild(title);
     box.appendChild(metrics);
     containerEl.appendChild(box);
+
+    if (typeof window !== 'undefined' && typeof window.Chart === 'function') {
+      try {
+        if (_chartInstance && typeof _chartInstance.destroy === 'function') _chartInstance.destroy();
+        const labels = payload.bars.map((b) => new Date(b.t).toLocaleDateString());
+        _chartInstance = new window.Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: payload.ticker + ' Close', data: closes, borderColor: '#38bdf8', borderWidth: 2, pointRadius: 0, tension: 0.15 },
+              { label: 'SMA 20', data: sma20, borderColor: '#f59e0b', borderWidth: 1.5, pointRadius: 0, spanGaps: true },
+              { label: 'SMA 50', data: sma50, borderColor: '#a855f7', borderWidth: 1.5, pointRadius: 0, spanGaps: true }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 10 } } },
+            scales: { x: { ticks: { color: '#94a3b8', maxTicksLimit: 6 } }, y: { ticks: { color: '#94a3b8' } } }
+          }
+        });
+      } catch (e) {}
+    }
   }
 
   return {
@@ -20727,11 +20809,10 @@ window.PortfolioProResearch = (function () {
   };
 })();
 
-// Version: 1.0.0 | Last Modified: 2026-12-05 22:22 HKT | File: js/fundamentals.js | App: myPortfolioPro
+// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: fundamentals.js | App: myPortfolioPro
 /**
- * File: js/fundamentals.js
- * Description: Company Fundamentals & SEC EDGAR XBRL CompanyFacts Parser
- *              (5Y Annual / 8Q Quarterly Statements, Core Ratios & 10-K/10-Q Deep-Links).
+ * File: fundamentals.js
+ * Description: Company Fundamentals & Live SEC EDGAR XBRL CompanyFacts Integration.
  *              Enforces Zero-Synthetic-Data (honest empty state when offline/unavailable).
  */
 window.PortfolioProFundamentals = (function () {
@@ -20808,12 +20889,30 @@ window.PortfolioProFundamentals = (function () {
         operatingCashFlow: ocfAnnual[idx] ? ocfAnnual[idx].val : null
       })),
       quarterly: revQtr,
-      ratios: {
-        netMarginPct,
-        debtToEquity,
-        latestFcfProxy: latestOcf
-      }
+      ratios: { netMarginPct, debtToEquity, latestFcfProxy: latestOcf }
     };
+  }
+
+  async function fetchCompanyFundamentals(ticker) {
+    const clean = sanitizeTicker(ticker);
+    if (!clean || typeof fetch !== 'function') {
+      return parseCompanyFacts(null);
+    }
+    const workerBase = (typeof window !== 'undefined' && window.CLOUDFLARE_WORKER_URL) || 'https://myportfolio-quotes.pages.dev';
+    try {
+      const mapResp = await fetch(workerBase + '/?url=' + encodeURIComponent('https://www.sec.gov/files/company_tickers.json'));
+      if (!mapResp.ok) throw new Error('SEC ticker map HTTP ' + mapResp.status);
+      const mapJson = await mapResp.json();
+      const entry = Object.values(mapJson || {}).find((it) => it && String(it.ticker || '').toUpperCase() === clean);
+      if (!entry || !entry.cik_str) return parseCompanyFacts(null);
+      const urls = buildEdgarUrls(clean, String(entry.cik_str));
+      const factsResp = await fetch(workerBase + '/?url=' + encodeURIComponent(urls.companyFactsUrl));
+      if (!factsResp.ok) throw new Error('SEC XBRL HTTP ' + factsResp.status);
+      const factsJson = await factsResp.json();
+      return parseCompanyFacts(factsJson);
+    } catch (e) {
+      return parseCompanyFacts(null);
+    }
   }
 
   function renderFundamentalsPanel(containerEl, ticker, parsed) {
@@ -20876,14 +20975,15 @@ window.PortfolioProFundamentals = (function () {
   return {
     buildEdgarUrls,
     parseCompanyFacts,
+    fetchCompanyFundamentals,
     renderFundamentalsPanel
   };
 })();
 
-// Version: 1.0.0 | Last Modified: 2026-12-05 22:22 HKT | File: js/catalysts.js | App: myPortfolioPro
+// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: catalysts.js | App: myPortfolioPro
 /**
- * File: js/catalysts.js
- * Description: News Catalyst Feed Classifier (Earnings, Guidance, M&A, Macro)
+ * File: catalysts.js
+ * Description: Live News Catalyst Feed (Earnings, Guidance, M&A, Macro)
  *              & Mandatory Non-Dismissible Educational Non-Advice Disclaimer.
  */
 window.PortfolioProCatalysts = (function () {
@@ -20898,6 +20998,21 @@ window.PortfolioProCatalysts = (function () {
     if (/guidance|outlook|forecast|raises|cuts|target/.test(h)) return 'Guidance';
     if (/acquire|acquisition|merger|buyout|m&a|deal|stake/.test(h)) return 'M&A';
     return 'Macro';
+  }
+
+  async function fetchCompanyNews(ticker) {
+    const clean = String(ticker || '').trim().toUpperCase().replace(/[^A-Z0-9.-]/g, '');
+    if (!clean || typeof fetch !== 'function') return [];
+    const workerBase = (typeof window !== 'undefined' && window.CLOUDFLARE_WORKER_URL) || 'https://myportfolio-quotes.pages.dev';
+    const targetUrl = 'https://query1.finance.yahoo.com/v1/finance/search?q=' + encodeURIComponent(clean) + '&quotesCount=1&newsCount=10';
+    try {
+      const resp = await fetch(workerBase + '/?url=' + encodeURIComponent(targetUrl));
+      if (!resp.ok) throw new Error('News HTTP ' + resp.status);
+      const json = await resp.json();
+      return Array.isArray(json && json.news) ? json.news : [];
+    } catch (e) {
+      return [];
+    }
   }
 
   function renderCatalystFeed(containerEl, items) {
@@ -20939,38 +21054,16 @@ window.PortfolioProCatalysts = (function () {
     CATALYST_TYPES,
     EDUCATIONAL_DISCLAIMER,
     classifyCatalyst,
+    fetchCompanyNews,
     renderCatalystFeed
   };
 })();
 
-(function wirePortfolioProV1() {
-  function runResearch() {
-    var tEl = document.getElementById('mpp-research-ticker');
-    var hEl = document.getElementById('mpp-research-horizon');
-    var bEl = document.getElementById('mpp-research-benchmark');
-    var ticker = tEl ? tEl.value : 'AAPL';
-    var horizon = hEl ? hEl.value : '1Y';
-    var bench = bEl ? bEl.value : 'SPY';
-    var chartPanel = document.getElementById('mpp-research-chart-panel');
-    var fundPanel = document.getElementById('mpp-fundamentals-panel');
-    var catPanel = document.getElementById('mpp-catalysts-panel');
-    if (window.PortfolioProResearch) {
-      window.PortfolioProResearch.fetchHistoricalOHLCV(ticker, horizon, bench).then(function (res) {
-        window.PortfolioProResearch.renderResearchSummary(chartPanel, res);
-      });
-    }
-    if (window.PortfolioProFundamentals) {
-      window.PortfolioProFundamentals.renderFundamentalsPanel(fundPanel, ticker, null);
-    }
-    if (window.PortfolioProCatalysts) {
-      window.PortfolioProCatalysts.renderCatalystFeed(catPanel, []);
-    }
-  }
-// Version: 1.1.0 | Last Modified: 2026-12-06 10:42 HKT | File: js/sectors.js | App: myPortfolioPro
+// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: sectors.js | App: myPortfolioPro
 /**
- * File: js/sectors.js
- * Description: 11-Sector SPDR ETF Relative Rotation Heatmap (1W/1M/3M/YTD vs SPY)
- *              mapped to user portfolio sector weights. Zero-Synthetic-Data compliant.
+ * File: sectors.js
+ * Description: 11-Sector SPDR ETF Relative Rotation Heatmap (XLK–XLC vs SPY)
+ *              with live fetch() batch retrieval. Zero-Synthetic-Data compliant.
  */
 window.PortfolioProSectors = (function () {
   'use strict';
@@ -21017,6 +21110,48 @@ window.PortfolioProSectors = (function () {
     return weights;
   }
 
+  function _pctReturn(closes, lookback) {
+    if (!Array.isArray(closes) || closes.length < 2) return null;
+    const last = closes[closes.length - 1];
+    const idx = Math.max(0, closes.length - 1 - lookback);
+    const base = closes[idx];
+    if (!base) return null;
+    return Number((((last - base) / base) * 100).toFixed(2));
+  }
+
+  async function fetchSectorRotationData() {
+    if (typeof fetch !== 'function') return [];
+    const workerBase = (typeof window !== 'undefined' && window.CLOUDFLARE_WORKER_URL) || 'https://myportfolio-quotes.pages.dev';
+    const symbols = ['SPY'].concat(SECTOR_ETFS.map((s) => s.symbol));
+    const seriesBySym = {};
+    await Promise.all(symbols.map(async (sym) => {
+      const target = 'https://query1.finance.yahoo.com/v8/finance/chart/' + sym + '?range=1y&interval=1d';
+      try {
+        const resp = await fetch(workerBase + '/?url=' + encodeURIComponent(target));
+        if (!resp.ok) return;
+        const json = await resp.json();
+        const res = json && json.chart && json.chart.result && json.chart.result[0];
+        const closes = (res && res.indicators && res.indicators.quote && res.indicators.quote[0] && res.indicators.quote[0].close) || [];
+        seriesBySym[sym] = closes.filter((v) => typeof v === 'number' && !isNaN(v));
+      } catch (e) {}
+    }));
+    const spy = seriesBySym.SPY || [];
+    if (!spy.length) return [];
+    const spy1W = _pctReturn(spy, 5) || 0;
+    const spy1M = _pctReturn(spy, 21) || 0;
+    const spy3M = _pctReturn(spy, 63) || 0;
+    const spyYtd = _pctReturn(spy, Math.min(252, spy.length - 1)) || 0;
+    return SECTOR_ETFS.map((etf) => {
+      const c = seriesBySym[etf.symbol] || [];
+      if (!c.length) return null;
+      const r1W = Number(((_pctReturn(c, 5) || 0) - spy1W).toFixed(2));
+      const r1M = Number(((_pctReturn(c, 21) || 0) - spy1M).toFixed(2));
+      const r3M = Number(((_pctReturn(c, 63) || 0) - spy3M).toFixed(2));
+      const rYtd = Number(((_pctReturn(c, Math.min(252, c.length - 1)) || 0) - spyYtd).toFixed(2));
+      return { symbol: etf.symbol, name: etf.name, rel1W: r1W, rel1M: r1M, rel3M: r3M, relYTD: rYtd, mom1W: r1W };
+    }).filter(Boolean);
+  }
+
   function renderSectorsPanel(containerEl, sectorRows, holdings) {
     if (!containerEl) return;
     while (containerEl.firstChild) containerEl.removeChild(containerEl.firstChild);
@@ -21059,7 +21194,7 @@ window.PortfolioProSectors = (function () {
       const tr = document.createElement('tr');
       const quad = classifyQuadrant(r.rel1M, r.mom1W);
       const wt = weights[r.name] !== undefined ? weights[r.name] + '%' : '0.0%';
-      [r.symbol, r.name, r.rel1W, r.rel1M, r.rel3M, r.relYTD, quad, wt].forEach((val) => {
+      [r.symbol, r.name, r.rel1W + '%', r.rel1M + '%', r.rel3M + '%', r.relYTD + '%', quad, wt].forEach((val) => {
         const td = document.createElement('td');
         td.className = 'py-1 pr-2 border-b border-slate-800';
         td.textContent = val !== null && val !== undefined ? String(val) : 'N/A';
@@ -21077,34 +21212,35 @@ window.PortfolioProSectors = (function () {
     HORIZONS,
     classifyQuadrant,
     mapPortfolioSectorWeights,
+    fetchSectorRotationData,
     renderSectorsPanel
   };
 })();
 
-// Version: 1.1.0 | Last Modified: 2026-12-06 10:42 HKT | File: js/macro.js | App: myPortfolioPro
+// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: macro.js | App: myPortfolioPro
 /**
- * File: js/macro.js
- * Description: FRED Macroeconomic Regime Dashboard (10Y-2Y Yield Curve, CPI/PCE,
- *              Unemployment, Fed Funds, HY OAS, VIX, DXY, Gold). Zero-Synthetic-Data compliant.
+ * File: macro.js
+ * Description: Live FRED & Market Proxy Macro Regime Dashboard (^TNX, ^IRX, ^VIX,
+ *              DX-Y.NYB, GC=F, CL=F, HYG/TLT). Zero-Synthetic-Data compliant.
  */
 window.PortfolioProMacro = (function () {
   'use strict';
 
   const MACRO_SERIES = [
-    { id: 'T10Y2Y', label: '10Y-2Y Spread' },
-    { id: 'CPIAUCSL', label: 'CPI YoY' },
-    { id: 'PCEPI', label: 'PCE YoY' },
-    { id: 'UNRATE', label: 'Unemployment' },
-    { id: 'FEDFUNDS', label: 'Fed Funds' },
-    { id: 'BAMLH0A0HYM2', label: 'HY OAS Spread' },
-    { id: 'VIXCLS', label: 'CBOE VIX' },
-    { id: 'DTWEXBGS', label: 'US Dollar (DXY)' },
-    { id: 'GOLD', label: 'Gold Spot' }
+    { id: 'T10Y2Y', label: '10Y-3M Curve Proxy' },
+    { id: '^TNX', label: 'US 10Y Yield' },
+    { id: '^IRX', label: 'US 3M T-Bill' },
+    { id: '^VIX', label: 'CBOE VIX' },
+    { id: 'DX-Y.NYB', label: 'US Dollar (DXY)' },
+    { id: 'GC=F', label: 'Gold Futures' },
+    { id: 'CL=F', label: 'WTI Crude' },
+    { id: 'HYG', label: 'HY Credit ETF' },
+    { id: 'TLT', label: '20Y+ Treasury ETF' }
   ];
 
   function computeMacroRegime(metrics) {
     if (!metrics || typeof metrics.yieldCurve10y2y !== 'number' || typeof metrics.vix !== 'number') {
-      return { ok: false, regime: 'Offline / Unverified', tone: 'slate', summary: 'Live FRED macro series unavailable offline.' };
+      return { ok: false, regime: 'Offline / Unverified', tone: 'slate', summary: 'Live FRED & market macro series unavailable offline.' };
     }
     const yc = metrics.yieldCurve10y2y;
     const vix = metrics.vix;
@@ -21118,6 +21254,37 @@ window.PortfolioProMacro = (function () {
     return { ok: true, regime: 'Expansion', tone: 'emerald', summary: 'Positive curve slope with contained volatility.' };
   }
 
+  async function fetchMacroRegimeData() {
+    if (typeof fetch !== 'function') return null;
+    const workerBase = (typeof window !== 'undefined' && window.CLOUDFLARE_WORKER_URL) || 'https://myportfolio-quotes.pages.dev';
+    const symbols = ['^TNX', '^IRX', '^VIX', 'DX-Y.NYB', 'GC=F', 'CL=F', 'HYG', 'TLT'];
+    const seriesValues = {};
+    await Promise.all(symbols.map(async (sym) => {
+      const target = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=5d&interval=1d';
+      try {
+        const resp = await fetch(workerBase + '/?url=' + encodeURIComponent(target));
+        if (!resp.ok) return;
+        const json = await resp.json();
+        const res = json && json.chart && json.chart.result && json.chart.result[0];
+        const meta = res && res.meta;
+        if (meta && typeof meta.regularMarketPrice === 'number') {
+          seriesValues[sym] = Number(meta.regularMarketPrice.toFixed(2));
+        }
+      } catch (e) {}
+    }));
+    const tnx = seriesValues['^TNX'];
+    const irx = seriesValues['^IRX'];
+    const vix = seriesValues['^VIX'];
+    if (typeof tnx === 'number' && typeof irx === 'number') {
+      seriesValues.T10Y2Y = Number((tnx - irx).toFixed(2));
+    }
+    if (Object.keys(seriesValues).length === 0) return null;
+    return {
+      metrics: { yieldCurve10y2y: seriesValues.T10Y2Y, vix },
+      seriesValues
+    };
+  }
+
   function renderMacroPanel(containerEl, macroPayload) {
     if (!containerEl) return;
     while (containerEl.firstChild) containerEl.removeChild(containerEl.firstChild);
@@ -21129,7 +21296,7 @@ window.PortfolioProMacro = (function () {
     hdr.className = 'flex flex-wrap items-center justify-between gap-2';
     const title = document.createElement('span');
     title.className = 'font-semibold text-sm text-emerald-400';
-    title.textContent = 'FRED Macro Regime Dashboard';
+    title.textContent = 'FRED & Market Proxy Macro Regime Dashboard';
     const badge = document.createElement('span');
     badge.className = 'px-2.5 py-0.5 rounded-full border border-slate-600 bg-slate-800 text-[11px] font-bold';
     badge.textContent = 'Regime: ' + regime.regime;
@@ -21160,23 +21327,65 @@ window.PortfolioProMacro = (function () {
   return {
     MACRO_SERIES,
     computeMacroRegime,
+    fetchMacroRegimeData,
     renderMacroPanel
   };
 })();
 
-  var secPanel = document.getElementById('mpp-sectors-panel');
-  if (secPanel && window.PortfolioProSectors) {
-    window.PortfolioProSectors.renderSectorsPanel(secPanel, [], []);
+(function wirePortfolioProV111() {
+  function runResearch() {
+    var tEl = document.getElementById('mpp-research-ticker');
+    var hEl = document.getElementById('mpp-research-horizon');
+    var bEl = document.getElementById('mpp-research-benchmark');
+    var ticker = tEl ? tEl.value : 'AAPL';
+    var horizon = hEl ? hEl.value : '1Y';
+    var bench = bEl ? bEl.value : 'SPY';
+    var chartPanel = document.getElementById('mpp-research-chart-panel');
+    var fundPanel = document.getElementById('mpp-fundamentals-panel');
+    var catPanel = document.getElementById('mpp-catalysts-panel');
+    if (window.PortfolioProResearch) {
+      window.PortfolioProResearch.fetchHistoricalOHLCV(ticker, horizon, bench).then(function (res) {
+        window.PortfolioProResearch.renderResearchSummary(chartPanel, res);
+      });
+    }
+    if (window.PortfolioProFundamentals) {
+      window.PortfolioProFundamentals.fetchCompanyFundamentals(ticker).then(function (parsed) {
+        window.PortfolioProFundamentals.renderFundamentalsPanel(fundPanel, ticker, parsed);
+      });
+    }
+    if (window.PortfolioProCatalysts) {
+      window.PortfolioProCatalysts.fetchCompanyNews(ticker).then(function (news) {
+        window.PortfolioProCatalysts.renderCatalystFeed(catPanel, news);
+      });
+    }
   }
-  var macPanel = document.getElementById('mpp-macro-panel');
-  if (macPanel && window.PortfolioProMacro) {
-    window.PortfolioProMacro.renderMacroPanel(macPanel, null);
+  function runSectors() {
+    var secPanel = document.getElementById('mpp-sectors-panel');
+    if (secPanel && window.PortfolioProSectors) {
+      var holdings = (window.state && Array.isArray(window.state.holdings)) ? window.state.holdings : [];
+      window.PortfolioProSectors.fetchSectorRotationData().then(function (rows) {
+        window.PortfolioProSectors.renderSectorsPanel(secPanel, rows, holdings);
+      });
+    }
   }
-
+  function runMacro() {
+    var macPanel = document.getElementById('mpp-macro-panel');
+    if (macPanel && window.PortfolioProMacro) {
+      window.PortfolioProMacro.fetchMacroRegimeData().then(function (payload) {
+        window.PortfolioProMacro.renderMacroPanel(macPanel, payload);
+      });
+    }
+  }
+  document.querySelectorAll('#mpp-mobile-portfolio-submenu [data-subtab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var target = b.getAttribute('data-subtab');
+      if (target && typeof window.switchTab === 'function') window.switchTab(target);
+    });
+  });
   var btn = document.getElementById('mpp-btn-run-research');
   if (btn) btn.addEventListener('click', runResearch);
-  if (document.readyState !== 'loading') runResearch();
-  else document.addEventListener('DOMContentLoaded', runResearch);
+  if (document.readyState !== 'loading') { runResearch(); runSectors(); runMacro(); }
+  else document.addEventListener('DOMContentLoaded', function () { runResearch(); runSectors(); runMacro(); });
 })();
 </script>
 </body>

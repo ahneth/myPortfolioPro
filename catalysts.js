@@ -1,7 +1,7 @@
-// Version: 1.0.0 | Last Modified: 2026-12-05 22:22 HKT | File: catalysts.js | App: myPortfolioPro
+// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: catalysts.js | App: myPortfolioPro
 /**
  * File: catalysts.js
- * Description: News Catalyst Feed Classifier (Earnings, Guidance, M&A, Macro)
+ * Description: Live News Catalyst Feed (Earnings, Guidance, M&A, Macro)
  *              & Mandatory Non-Dismissible Educational Non-Advice Disclaimer.
  */
 window.PortfolioProCatalysts = (function () {
@@ -16,6 +16,21 @@ window.PortfolioProCatalysts = (function () {
     if (/guidance|outlook|forecast|raises|cuts|target/.test(h)) return 'Guidance';
     if (/acquire|acquisition|merger|buyout|m&a|deal|stake/.test(h)) return 'M&A';
     return 'Macro';
+  }
+
+  async function fetchCompanyNews(ticker) {
+    const clean = String(ticker || '').trim().toUpperCase().replace(/[^A-Z0-9.-]/g, '');
+    if (!clean || typeof fetch !== 'function') return [];
+    const workerBase = (typeof window !== 'undefined' && window.CLOUDFLARE_WORKER_URL) || 'https://myportfolio-quotes.pages.dev';
+    const targetUrl = 'https://query1.finance.yahoo.com/v1/finance/search?q=' + encodeURIComponent(clean) + '&quotesCount=1&newsCount=10';
+    try {
+      const resp = await fetch(workerBase + '/?url=' + encodeURIComponent(targetUrl));
+      if (!resp.ok) throw new Error('News HTTP ' + resp.status);
+      const json = await resp.json();
+      return Array.isArray(json && json.news) ? json.news : [];
+    } catch (e) {
+      return [];
+    }
   }
 
   function renderCatalystFeed(containerEl, items) {
@@ -57,6 +72,7 @@ window.PortfolioProCatalysts = (function () {
     CATALYST_TYPES,
     EDUCATIONAL_DISCLAIMER,
     classifyCatalyst,
+    fetchCompanyNews,
     renderCatalystFeed
   };
 })();

@@ -1,8 +1,7 @@
-// Version: 1.0.0 | Last Modified: 2026-12-05 22:22 HKT | File: fundamentals.js | App: myPortfolioPro
+// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: fundamentals.js | App: myPortfolioPro
 /**
  * File: fundamentals.js
- * Description: Company Fundamentals & SEC EDGAR XBRL CompanyFacts Parser
- *              (5Y Annual / 8Q Quarterly Statements, Core Ratios & 10-K/10-Q Deep-Links).
+ * Description: Company Fundamentals & Live SEC EDGAR XBRL CompanyFacts Integration.
  *              Enforces Zero-Synthetic-Data (honest empty state when offline/unavailable).
  */
 window.PortfolioProFundamentals = (function () {
@@ -79,12 +78,30 @@ window.PortfolioProFundamentals = (function () {
         operatingCashFlow: ocfAnnual[idx] ? ocfAnnual[idx].val : null
       })),
       quarterly: revQtr,
-      ratios: {
-        netMarginPct,
-        debtToEquity,
-        latestFcfProxy: latestOcf
-      }
+      ratios: { netMarginPct, debtToEquity, latestFcfProxy: latestOcf }
     };
+  }
+
+  async function fetchCompanyFundamentals(ticker) {
+    const clean = sanitizeTicker(ticker);
+    if (!clean || typeof fetch !== 'function') {
+      return parseCompanyFacts(null);
+    }
+    const workerBase = (typeof window !== 'undefined' && window.CLOUDFLARE_WORKER_URL) || 'https://myportfolio-quotes.pages.dev';
+    try {
+      const mapResp = await fetch(workerBase + '/?url=' + encodeURIComponent('https://www.sec.gov/files/company_tickers.json'));
+      if (!mapResp.ok) throw new Error('SEC ticker map HTTP ' + mapResp.status);
+      const mapJson = await mapResp.json();
+      const entry = Object.values(mapJson || {}).find((it) => it && String(it.ticker || '').toUpperCase() === clean);
+      if (!entry || !entry.cik_str) return parseCompanyFacts(null);
+      const urls = buildEdgarUrls(clean, String(entry.cik_str));
+      const factsResp = await fetch(workerBase + '/?url=' + encodeURIComponent(urls.companyFactsUrl));
+      if (!factsResp.ok) throw new Error('SEC XBRL HTTP ' + factsResp.status);
+      const factsJson = await factsResp.json();
+      return parseCompanyFacts(factsJson);
+    } catch (e) {
+      return parseCompanyFacts(null);
+    }
   }
 
   function renderFundamentalsPanel(containerEl, ticker, parsed) {
@@ -147,6 +164,7 @@ window.PortfolioProFundamentals = (function () {
   return {
     buildEdgarUrls,
     parseCompanyFacts,
+    fetchCompanyFundamentals,
     renderFundamentalsPanel
   };
 })();

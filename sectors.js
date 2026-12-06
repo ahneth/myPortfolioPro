@@ -1,8 +1,8 @@
-// Version: 1.1.0 | Last Modified: 2026-12-06 10:42 HKT | File: sectors.js | App: myPortfolioPro
+// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: sectors.js | App: myPortfolioPro
 /**
  * File: sectors.js
- * Description: 11-Sector SPDR ETF Relative Rotation Heatmap (1W/1M/3M/YTD vs SPY)
- *              mapped to user portfolio sector weights. Zero-Synthetic-Data compliant.
+ * Description: 11-Sector SPDR ETF Relative Rotation Heatmap (XLK–XLC vs SPY)
+ *              with live fetch() batch retrieval. Zero-Synthetic-Data compliant.
  */
 window.PortfolioProSectors = (function () {
   'use strict';
@@ -49,6 +49,48 @@ window.PortfolioProSectors = (function () {
     return weights;
   }
 
+  function _pctReturn(closes, lookback) {
+    if (!Array.isArray(closes) || closes.length < 2) return null;
+    const last = closes[closes.length - 1];
+    const idx = Math.max(0, closes.length - 1 - lookback);
+    const base = closes[idx];
+    if (!base) return null;
+    return Number((((last - base) / base) * 100).toFixed(2));
+  }
+
+  async function fetchSectorRotationData() {
+    if (typeof fetch !== 'function') return [];
+    const workerBase = (typeof window !== 'undefined' && window.CLOUDFLARE_WORKER_URL) || 'https://myportfolio-quotes.pages.dev';
+    const symbols = ['SPY'].concat(SECTOR_ETFS.map((s) => s.symbol));
+    const seriesBySym = {};
+    await Promise.all(symbols.map(async (sym) => {
+      const target = 'https://query1.finance.yahoo.com/v8/finance/chart/' + sym + '?range=1y&interval=1d';
+      try {
+        const resp = await fetch(workerBase + '/?url=' + encodeURIComponent(target));
+        if (!resp.ok) return;
+        const json = await resp.json();
+        const res = json && json.chart && json.chart.result && json.chart.result[0];
+        const closes = (res && res.indicators && res.indicators.quote && res.indicators.quote[0] && res.indicators.quote[0].close) || [];
+        seriesBySym[sym] = closes.filter((v) => typeof v === 'number' && !isNaN(v));
+      } catch (e) {}
+    }));
+    const spy = seriesBySym.SPY || [];
+    if (!spy.length) return [];
+    const spy1W = _pctReturn(spy, 5) || 0;
+    const spy1M = _pctReturn(spy, 21) || 0;
+    const spy3M = _pctReturn(spy, 63) || 0;
+    const spyYtd = _pctReturn(spy, Math.min(252, spy.length - 1)) || 0;
+    return SECTOR_ETFS.map((etf) => {
+      const c = seriesBySym[etf.symbol] || [];
+      if (!c.length) return null;
+      const r1W = Number(((_pctReturn(c, 5) || 0) - spy1W).toFixed(2));
+      const r1M = Number(((_pctReturn(c, 21) || 0) - spy1M).toFixed(2));
+      const r3M = Number(((_pctReturn(c, 63) || 0) - spy3M).toFixed(2));
+      const rYtd = Number(((_pctReturn(c, Math.min(252, c.length - 1)) || 0) - spyYtd).toFixed(2));
+      return { symbol: etf.symbol, name: etf.name, rel1W: r1W, rel1M: r1M, rel3M: r3M, relYTD: rYtd, mom1W: r1W };
+    }).filter(Boolean);
+  }
+
   function renderSectorsPanel(containerEl, sectorRows, holdings) {
     if (!containerEl) return;
     while (containerEl.firstChild) containerEl.removeChild(containerEl.firstChild);
@@ -91,7 +133,7 @@ window.PortfolioProSectors = (function () {
       const tr = document.createElement('tr');
       const quad = classifyQuadrant(r.rel1M, r.mom1W);
       const wt = weights[r.name] !== undefined ? weights[r.name] + '%' : '0.0%';
-      [r.symbol, r.name, r.rel1W, r.rel1M, r.rel3M, r.relYTD, quad, wt].forEach((val) => {
+      [r.symbol, r.name, r.rel1W + '%', r.rel1M + '%', r.rel3M + '%', r.relYTD + '%', quad, wt].forEach((val) => {
         const td = document.createElement('td');
         td.className = 'py-1 pr-2 border-b border-slate-800';
         td.textContent = val !== null && val !== undefined ? String(val) : 'N/A';
@@ -109,6 +151,7 @@ window.PortfolioProSectors = (function () {
     HORIZONS,
     classifyQuadrant,
     mapPortfolioSectorWeights,
+    fetchSectorRotationData,
     renderSectorsPanel
   };
 })();
