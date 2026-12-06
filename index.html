@@ -543,17 +543,7 @@ body > header {
 }
 
 /* Reserve top space on <main>
-
-    <!-- MPP-P0-NAV-01: 1-Tap Mobile Portfolio Sub-Menu (All 6 Preexisting Pages) -->
-    <div id="mpp-mobile-portfolio-submenu" class="md:hidden sticky top-14 z-30 flex items-center gap-1.5 overflow-x-auto py-1.5 px-2 rounded-xl bg-slate-900/95 border border-slate-700/80 backdrop-blur">
-      <button type="button" data-subtab="dashboard" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-semibold whitespace-nowrap">Dashboard</button>
-      <button type="button" data-subtab="holdings" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Holdings</button>
-      <button type="button" data-subtab="watchlist" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Watchlist</button>
-      <button type="button" data-subtab="dividends" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Dividends</button>
-      <button type="button" data-subtab="transactions" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Transactions</button>
-      <button type="button" data-subtab="settings" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Settings</button>
-    </div>
- matching the fixed header (Title Bar on mobile, Title + Tab Bar on md+ desktop) */
+matching the fixed header (Title Bar on mobile, Title + Tab Bar on md+ desktop) */
 main#app-main-container,
 body > main {
   padding-top: 3.6rem !important;
@@ -985,6 +975,17 @@ html, body { min-height: 100dvh; }
 
   <!-- MAIN CONTAINER -->
   <main id="app-main-container" class="flex-1 max-w-none w-full mx-auto px-2 sm:px-4 lg:px-6 py-2.5 sm:py-6">
+
+    <!-- MPP-P0-NAV-01: 1-Tap Mobile Portfolio Sub-Menu (All 6 Preexisting Pages) -->
+    <div id="mpp-mobile-portfolio-submenu" class="md:hidden sticky top-12 z-30 mb-3 flex items-center gap-1.5 overflow-x-auto py-1.5 px-2 rounded-xl bg-slate-900/95 border border-slate-700/80 backdrop-blur">
+      <button type="button" data-subtab="dashboard" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-semibold whitespace-nowrap">Dashboard</button>
+      <button type="button" data-subtab="holdings" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Holdings</button>
+      <button type="button" data-subtab="watchlist" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Watchlist</button>
+      <button type="button" data-subtab="dividends" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Dividends</button>
+      <button type="button" data-subtab="transactions" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Transactions</button>
+      <button type="button" data-subtab="settings" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px] font-semibold whitespace-nowrap">Settings</button>
+    </div>
+
 
     <!-- API Key Setup Prompt Banner (Shown only when a keyed provider is selected without a key) -->
     <div id="api-setup-banner" class="hidden mb-5 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
