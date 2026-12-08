@@ -1,4 +1,17 @@
 
+function mppSafeSetDom(el, htmlStr) {
+  if (!el) return;
+  if (!htmlStr) { el.textContent = ''; return; }
+  if (typeof DOMParser === 'function') {
+    const doc = new DOMParser().parseFromString(String(htmlStr), 'text/html');
+    doc.querySelectorAll('script').forEach(s => s.remove());
+    el.replaceChildren(...Array.from(doc.body.childNodes));
+  } else {
+    el.textContent = String(htmlStr).replace(/<[^>]+>/g, '');
+  }
+}
+
+
 // A5 + v3.15.0: Custom Chart.js HUD Vertical Crosshair & Selection Marker Plugin
 var hudCrosshairPlugin = {
   id: 'hudCrosshair',
@@ -70,7 +83,7 @@ function renderDockedChartDetail(elId, badgeText, rows, extraRightHtml = '') {
     parts.push(`<span class="inline-flex items-center gap-1.5">${sw}<span class="text-slate-500 dark:text-slate-400">${r.label}:</span> <strong class="${r.valueClass || 'text-slate-900 dark:text-white'}">${r.value}</strong></span>`);
   });
   if (extraRightHtml) parts.push(extraRightHtml);
-  el.innerHTML = parts.join('');
+  mppSafeSetDom(el, parts.join(''));
 }
 // v3.15.1: Shared compact integer Y-axis formatters (no decimals, K for thousands, currency shown once below bottom tick)
 function formatCompactYAxisCurrency(v, index, ticks, currency, showSign = false, hideMoney = false, useK = true) {
@@ -187,20 +200,20 @@ function attachTimeAxisZoomPan(chart, opts = {}) {
     zoomOutBtn.type = 'button';
     zoomOutBtn.title = 'Zoom Out (show wider time range)';
     zoomOutBtn.className = 'w-5 h-5 rounded flex items-center justify-center text-white/90 hover:bg-indigo-600 text-[10px] font-bold transition disabled:opacity-35 disabled:pointer-events-none';
-    zoomOutBtn.innerHTML = '<i class="fa-solid fa-minus"></i>';
+    mppSafeSetDom(zoomOutBtn, '<i class="fa-solid fa-minus"></i>');
     zoomOutBtn.addEventListener('click', (e) => { e.stopPropagation(); zoomByFactor(1.4); });
 
     zoomInBtn = document.createElement('button');
     zoomInBtn.type = 'button';
     zoomInBtn.title = 'Zoom In (narrower time range)';
     zoomInBtn.className = 'w-5 h-5 rounded flex items-center justify-center text-white/90 hover:bg-indigo-600 text-[10px] font-bold transition disabled:opacity-35 disabled:pointer-events-none';
-    zoomInBtn.innerHTML = '<i class="fa-solid fa-plus"></i>';
+    mppSafeSetDom(zoomInBtn, '<i class="fa-solid fa-plus"></i>');
     zoomInBtn.addEventListener('click', (e) => { e.stopPropagation(); zoomByFactor(0.7); });
 
     resetBtn = document.createElement('button');
     resetBtn.type = 'button';
     resetBtn.className = 'hidden px-1.5 h-5 rounded text-white text-[10px] font-semibold hover:bg-indigo-600 transition flex items-center gap-1';
-    resetBtn.innerHTML = `<i class="fa-solid fa-rotate-left text-[9px]"></i> ${resetLabel}`;
+    mppSafeSetDom(resetBtn, `<i class="fa-solid fa-rotate-left text-[9px]"></i> ${resetLabel}`);
     resetBtn.addEventListener('click', (e) => { e.stopPropagation(); resetZoom(); });
 
     ctrlBar.appendChild(resetBtn);
@@ -1565,7 +1578,7 @@ function renderInlineStockChart(tabType) {
       charts[chartKey] = null;
     }
     cardEl.classList.add('hidden');
-    if (legendEl) legendEl.innerHTML = '';
+    if (legendEl) legendEl.textContent = '';
     return;
   }
 
@@ -1613,7 +1626,7 @@ function renderInlineStockChart(tabType) {
     : '';
 
   if (titleEl) {
-    titleEl.innerHTML = `<span class="font-mono text-brand-600 dark:text-brand-400">${ticker}</span> <span class="text-slate-400 font-normal">&mdash;</span> <span>${companyName}</span>`;
+    mppSafeSetDom(titleEl, `<span class="font-mono text-brand-600 dark:text-brand-400">${ticker}</span> <span class="text-slate-400 font-normal">&mdash;</span> <span>${companyName}</span>`);
   }
 
   if (series.length === 0) {
@@ -1623,15 +1636,15 @@ function renderInlineStockChart(tabType) {
     }
     if (emptyEl) {
       emptyEl.classList.remove('hidden');
-      emptyEl.innerHTML = `
+      mppSafeSetDom(emptyEl, `
         <i class="fa-solid fa-chart-line text-3xl mb-2 opacity-35"></i>
         <span class="font-medium text-slate-500 dark:text-slate-300">No historical monthly price data available for ${ticker}</span>
         <span class="text-xs text-slate-400 mt-1">Click "Sync Market Data" at the top (with GitHub Token in Settings) or run <code>update_historical_prices.py --tickers ${ticker}</code> to populate <code>historical_prices.json</code>.</span>
-      `;
+      `);
     }
     if (subEl) subEl.textContent = `Regime: ${pm?.regime || 'Awaiting History'} • RSI(14): ${pm?.rsi14 ?? '-'} • Next Ex-Date: ${pm?.divInfo?.nextExDate || '-'}`;
-    if (statsEl) statsEl.innerHTML = sigPill;
-    if (legendEl) legendEl.innerHTML = '';
+    if (statsEl) mppSafeSetDom(statsEl, sigPill);
+    if (legendEl) legendEl.textContent = '';
     return;
   }
   if (emptyEl) emptyEl.classList.add('hidden');
@@ -1719,7 +1732,7 @@ function renderInlineStockChart(tabType) {
     };
 
     statsEl.className = 'mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 text-[11px] font-mono';
-    statsEl.innerHTML = `
+    mppSafeSetDom(statsEl, `
       <div class="col-span-2 sm:col-span-3 lg:col-span-2 flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
         <div class="flex items-center gap-1.5">${sigPill}</div>
         <div class="font-bold ${chgColor} whitespace-nowrap">${periodTag}: ${Fin.percent(periodChangePct, true)} (${Fin.currency(periodChange, true, currency)})</div>
@@ -1738,7 +1751,7 @@ function renderInlineStockChart(tabType) {
         <div class="flex items-center justify-between gap-1"><span>MoM: <strong class="${(pm?.momPct || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${pm?.momPct !== null && pm?.momPct !== undefined ? Fin.percent(pm.momPct, true) : '-'}</strong></span><span>QoQ: <strong class="${(pm?.qoqPct || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${pm?.qoqPct !== null && pm?.qoqPct !== undefined ? Fin.percent(pm.qoqPct, true) : '-'}</strong></span></div>
         <div>YoY: <strong class="${(pm?.yoyPct || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${pm?.yoyPct !== null && pm?.yoyPct !== undefined ? Fin.percent(pm.yoyPct, true) : '-'}</strong></div>
       </div>
-    `;
+    `);
   }
 
   const holding = (portfolio.allHoldings || portfolio.activeHoldings || []).find(h => h.ticker === ticker);
@@ -1756,7 +1769,7 @@ function renderInlineStockChart(tabType) {
   const isSameTickerMounted = Boolean(existingChart && existingChart._mountedTicker === ticker);
   if (tradeMarkerBoxEl && !isSameTickerMounted) {
     tradeMarkerBoxEl.classList.add('hidden');
-    tradeMarkerBoxEl.innerHTML = '';
+    tradeMarkerBoxEl.textContent = '';
   }
 
   // Compute Monthly BUY (Blue X) and SELL (Red X) average price markers for this ticker
@@ -2237,7 +2250,7 @@ function renderInlineStockChart(tabType) {
     if (!tradeMarkerBoxEl || !Array.isArray(metaList) || metaList.length === 0) return;
     const isPriv = Fin.isPrivacyMode();
     tradeMarkerBoxEl.classList.remove('hidden');
-    tradeMarkerBoxEl.innerHTML = metaList.map(meta => {
+    mppSafeSetDom(tradeMarkerBoxEl, metaList.map(meta => {
       const isBuy = meta.type === 'BUY';
       const toneCls = isBuy
         ? 'bg-blue-500/10 border-blue-500/40 text-blue-600 dark:text-blue-400'
@@ -2264,7 +2277,7 @@ function renderInlineStockChart(tabType) {
           </button>
         </div>
       `;
-    }).join('');
+    }).join(''));
   };
 
   const hoverDetailEl = document.getElementById(isHoldings ? 'holdings-chart-hover-detail' : 'watchlist-chart-hover-detail');
@@ -2280,7 +2293,7 @@ function renderInlineStockChart(tabType) {
   const renderHoveredMonthInspector = (idx) => {
     if (!hoverDetailEl || !labels.length) return;
     const safeIdx = Math.max(0, Math.min(labels.length - 1, Number(idx)));
-    if (safeIdx === lastInspectedIdx && hoverDetailEl.innerHTML) return;
+    if (safeIdx === lastInspectedIdx && hoverDetailEl.childNodes.length) return;
     lastInspectedIdx = safeIdx;
 
     const mKey = labels[safeIdx];
@@ -2342,7 +2355,7 @@ function renderInlineStockChart(tabType) {
       parts.push(`<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 font-semibold">SELL @ ${Fin.currency(sm.avgPrice, false, currency)}${isPriv ? '' : ` · ${Fin.shares(sm.shares)} sh (${Fin.currency(sm.amount, false, currency)})`}</span>`);
     }
 
-    hoverDetailEl.innerHTML = parts.join('');
+    hoverDetailEl.childNodes.length = parts.join('');
   };
 
   const renderSig = JSON.stringify({
@@ -2485,7 +2498,7 @@ function renderInlineStockChart(tabType) {
   if (legendEl) {
     legendEl.className = 'mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 text-[10.5px]';
     const buildExternalLegend = () => {
-      legendEl.innerHTML = '';
+      legendEl.textContent = '';
       datasets.forEach((ds, idx) => {
         if (ds._hideFromExternalLegend) return;
         const isVisible = chartInstance.isDatasetVisible(idx);
@@ -2512,7 +2525,7 @@ function renderInlineStockChart(tabType) {
           swatchHtml = `<span class="inline-block w-3.5 h-0.5 rounded-full shrink-0" style="background-color: ${ds.borderColor}; height: 2.5px;"></span>`;
         }
 
-        btn.innerHTML = `${swatchHtml}<span class="truncate">${ds.label}</span>`;
+        mppSafeSetDom(btn, `${swatchHtml}<span class="truncate">${ds.label}</span>`);
         btn.addEventListener('click', () => {
           const nextVis = !chartInstance.isDatasetVisible(idx);
           chartInstance.setDatasetVisibility(idx, nextVis);
@@ -2606,9 +2619,9 @@ function renderAllocationChart() {
 
   const active = (portfolio?.activeHoldings || []).filter(h => (h.marketValueBase || h.marketValue || 0) > 0);
   if (active.length === 0) {
-    box.innerHTML = '';
+    box.textContent = '';
     if (emptyDiv) emptyDiv.classList.remove('hidden');
-    if (detailEl) detailEl.innerHTML = '<span class="text-slate-400">No active positions to display</span>';
+    if (detailEl) mppSafeSetDom(detailEl, '<span class="text-slate-400">No active positions to display</span>');
     return;
   }
   if (emptyDiv) emptyDiv.classList.add('hidden');
@@ -2679,7 +2692,7 @@ function renderAllocationChart() {
   items.sort((a, b) => b.value - a.value);
   const totalValue = items.reduce((s, it) => s + it.value, 0);
   if (totalValue <= 0) {
-    box.innerHTML = '';
+    box.textContent = '';
     if (emptyDiv) emptyDiv.classList.remove('hidden');
     return;
   }
@@ -2703,7 +2716,7 @@ function renderAllocationChart() {
     const pnlHtml = (tile.pnlPct !== null && tile.pnlPct !== undefined)
       ? `<span class="${tile.pnlPct >= 0 ? 'text-emerald-500' : 'text-rose-500'} font-bold">${Fin.percent(tile.pnlPct, true)}</span>`
       : '';
-    detailEl.innerHTML = `
+    mppSafeSetDom(detailEl, `
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${tile._color};"></span>
         <strong class="text-slate-900 dark:text-white truncate">${tile.label}</strong>
@@ -2714,10 +2727,10 @@ function renderAllocationChart() {
         <span class="px-1.5 py-0.5 rounded bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold">${pct}%</span>
         ${pnlHtml}
       </div>
-    `;
+    `);
   };
 
-  box.innerHTML = '';
+  box.textContent = '';
   tiles.forEach((tile, idx) => {
     const color = palette[idx % palette.length];
     tile._color = color;
@@ -2753,7 +2766,7 @@ function renderAllocationChart() {
     if (showVal) {
       inner += `<div class="font-mono text-white/85 text-[9px] leading-tight truncate max-w-full drop-shadow-sm">${fmtCompactVal(tile.value)}</div>`;
     }
-    el.innerHTML = inner;
+    mppSafeSetDom(el, inner);
 
     el.addEventListener('mouseenter', () => updateDetailBar(tile));
     el.addEventListener('click', () => updateDetailBar(tile));
@@ -3398,8 +3411,8 @@ function renderProjectedDividendCalendarChart() {
 
   if (filterSelect) {
     const prevVal = projectedDivTickerFilter;
-    filterSelect.innerHTML = `<option value="">All Tickers (${allAvailableTickers.length})</option>`
-      + allAvailableTickers.map(sym => `<option value="${sym}" ${sym === prevVal ? 'selected' : ''}>${sym}</option>`).join('');
+    mppSafeSetDom(filterSelect, `<option value="">All Tickers (${allAvailableTickers.length})</option>`
+      + allAvailableTickers.map(sym => `<option value="${sym}" ${sym === prevVal ? 'selected' : ''}>${sym}</option>`).join(''));
     filterSelect.value = prevVal;
   }
 
@@ -3577,7 +3590,7 @@ function renderProjectedDividendCalendarChart() {
           </span>`).join('')}</div>`
       : `<div class="text-[10.5px] text-slate-400">No dividend payouts in ${monthStr}</div>`;
 
-    detailEl.innerHTML = headerHtml + chipsHtml;
+    mppSafeSetDom(detailEl, headerHtml + chipsHtml);
   };
 
   if (charts.projectedDivCalendar) charts.projectedDivCalendar.destroy();
@@ -3894,8 +3907,8 @@ function renderHoldingsCorrelationHeatmap() {
     .slice(0, 12);
 
   if (active.length < 2) {
-    box.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">Need at least 2 active holdings with monthly history to compute pairwise correlations.</div>';
-    if (insightsEl) insightsEl.innerHTML = '';
+    mppSafeSetDom(box, '<div class="py-8 text-center text-xs text-slate-400">Need at least 2 active holdings with monthly history to compute pairwise correlations.</div>');
+    if (insightsEl) insightsEl.textContent = '';
     return;
   }
 
@@ -3954,7 +3967,7 @@ function renderHoldingsCorrelationHeatmap() {
     if (minPair) {
       chips.push(`<span class="px-2 py-0.5 rounded bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-teal-500/30 font-mono text-[10.5px]">Best Diversifier: <strong>${minPair.a} / ${minPair.b}</strong> (${minPair.r.toFixed(2)})</span>`);
     }
-    insightsEl.innerHTML = chips.join(' ');
+    mppSafeSetDom(insightsEl, chips.join(' '));
   }
 
   const cellColor = (r, isDiag) => {
@@ -3984,7 +3997,7 @@ function renderHoldingsCorrelationHeatmap() {
     tbl += '</tr>';
   });
   tbl += '</tbody></table>';
-  box.innerHTML = tbl;
+  mppSafeSetDom(box, tbl);
 }
 window.renderHoldingsCorrelationHeatmap = renderHoldingsCorrelationHeatmap;
 
@@ -4038,7 +4051,7 @@ function renderMultiTickerCompareChart() {
     const known = new Set(['2800.HK', 'VOO', 'VWRA.L']);
     (portfolio?.allHoldings || []).forEach(h => known.add(h.ticker));
     (state?.watchlist || []).forEach(w => known.add(w.ticker));
-    dl.innerHTML = Array.from(known).sort().map(t => `<option value="${t}"></option>`).join('');
+    mppSafeSetDom(dl, Array.from(known).sort().map(t => `<option value="${t}"></option>`).join(''));
   }
 
   if (!state.settings) state.settings = {};
@@ -4054,13 +4067,13 @@ function renderMultiTickerCompareChart() {
   const palette = ['#10b981', '#6366f1', '#f59e0b', '#ec4899', '#06b6d4', '#a855f7'];
 
   if (chipsEl) {
-    chipsEl.innerHTML = syms.map((sym, idx) => `
+    mppSafeSetDom(chipsEl, syms.map((sym, idx) => `
       <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
         <span class="w-2 h-2 rounded-full" style="background:${palette[idx % palette.length]}"></span>
         <span>${sym}</span>
         <button type="button" onclick="removeMultiCompareTicker('${sym}')" class="text-slate-400 hover:text-rose-500 ml-0.5" title="Remove ${sym}">&times;</button>
       </span>
-    `).join('');
+    `).join(''));
   }
 
   // Gather union of months across selected tickers
@@ -4084,7 +4097,7 @@ function renderMultiTickerCompareChart() {
   if (syms.length === 0 || labels.length < 2) {
     if (charts.multiCompare) { charts.multiCompare.destroy(); charts.multiCompare = null; }
     if (emptyEl) emptyEl.classList.remove('hidden');
-    if (summaryEl) summaryEl.innerHTML = '';
+    if (summaryEl) summaryEl.textContent = '';
     return;
   }
   if (emptyEl) emptyEl.classList.add('hidden');
@@ -4135,12 +4148,12 @@ function renderMultiTickerCompareChart() {
     if (perfSummary.length >= 2) {
       const lead = perfSummary[0];
       const lag = perfSummary[perfSummary.length - 1];
-      summaryEl.innerHTML = `
+      mppSafeSetDom(summaryEl, `
         <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-mono text-[10.5px]">Leader: <strong>${lead.sym}</strong> (${Fin.percent(lead.pct, true)})</span>
         <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 font-mono text-[10.5px]">Laggard: <strong>${lag.sym}</strong> (${Fin.percent(lag.pct, true)})</span>
-      `;
+      `);
     } else {
-      summaryEl.innerHTML = '';
+      summaryEl.textContent = '';
     }
   }
 

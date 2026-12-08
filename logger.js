@@ -1,3 +1,16 @@
+
+function mppSafeSetDom(el, htmlStr) {
+  if (!el) return;
+  if (!htmlStr) { el.textContent = ''; return; }
+  if (typeof DOMParser === 'function') {
+    const doc = new DOMParser().parseFromString(String(htmlStr), 'text/html');
+    doc.querySelectorAll('script').forEach(s => s.remove());
+    el.replaceChildren(...Array.from(doc.body.childNodes));
+  } else {
+    el.textContent = String(htmlStr).replace(/<[^>]+>/g, '');
+  }
+}
+
 /**
  * @file logger.js
  * @module RuntimeLoggerAndDiagnostics
@@ -186,7 +199,7 @@ var AppLogger = (function() {
     }).slice().reverse();
 
     if (filtered.length === 0) {
-      tbody.innerHTML = '';
+      tbody.textContent = '';
       if (emptyState) emptyState.classList.remove('hidden');
       return;
     }
@@ -200,7 +213,7 @@ var AppLogger = (function() {
       INFO: '<span class="px-2 py-0.5 rounded font-mono font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-[10px]">INFO</span>'
     };
 
-    tbody.innerHTML = filtered.map(item => {
+    mppSafeSetDom(tbody, filtered.map(item => {
       const badge = levelBadgeMap[item.level] || levelBadgeMap.INFO;
       const rowBg = item.level === 'ERROR'
         ? 'bg-rose-500/5 hover:bg-rose-500/10'
@@ -231,7 +244,7 @@ var AppLogger = (function() {
           </td>
         </tr>
       `;
-    }).join('');
+    }).join(''));
   }
 
   function runHealthCheck() {
@@ -362,7 +375,7 @@ var AppLogger = (function() {
     const box = document.getElementById('log-health-check-panel');
     if (!box || !lastHealthReport) return;
 
-    box.innerHTML = lastHealthReport.map(item => {
+    mppSafeSetDom(box, lastHealthReport.map(item => {
       const badge = item.status === 'PASS'
         ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">PASS</span>'
         : (item.status === 'WARN'
@@ -377,7 +390,7 @@ var AppLogger = (function() {
           <div class="shrink-0">${badge}</div>
         </div>
       `;
-    }).join('');
+    }).join(''));
   }
 
   // Hook global window error & unhandledrejection

@@ -657,5 +657,18 @@ table.preset-targets-active td:not(.sticky-col-mobile):not(.col-always):not(.col
   display: none !important;
 }
 
-/* v1.1.0 MPP-1101: Responsive Mobile 100dvh Viewport Compliance */
+/* v1.4.0: Responsive Mobile 100dvh Viewport Compliance */
 html, body { min-height: 100dvh; }
+
+
+/* v1.4.1 MPP-1411: Mobile Sticky-Ticker Column & Horizontal Scroll Polish (#fundamentals-table-body) */
+@media (max-width: 767px) {
+  #tab-content-watchlist table th:first-child,
+  #fundamentals-table-body tr:not(.sector-group-header) td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background-color: #0f172a;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
+  }
+}

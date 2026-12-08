@@ -1,4 +1,4 @@
-// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: fundamentals.js | App: myPortfolioPro
+// Version: 1.4.1 | Last Modified: 2026-12-08 22:22 HKT | File: fundamentals.js | App: myPortfolioPro
 /**
  * File: fundamentals.js
  * Description: Company Fundamentals & Live SEC EDGAR XBRL CompanyFacts Integration.
@@ -158,11 +158,84 @@ window.PortfolioProFundamentals = (function () {
       tbl.appendChild(tbody);
       card.appendChild(tbl);
     }
+    const dcfBox = document.createElement('div');
+    dcfBox.className = 'pt-3 border-t border-slate-700/80 space-y-2';
+    const dcfTitle = document.createElement('div');
+    dcfTitle.className = 'font-semibold text-sky-300';
+    dcfTitle.textContent = 'Interactive DCF Sensitivity Lab';
+    const dcfVal = document.createElement('div');
+    dcfVal.id = 'mpp-dcf-fair-value';
+    dcfVal.className = 'font-mono text-emerald-400 font-bold';
+    const baseOcf = (parsed && parsed.ratios && parsed.ratios.latestFcfProxy) ? parsed.ratios.latestFcfProxy : 0;
+    const updateDcf = () => {
+      const g = Number((document.getElementById('mpp-dcf-growth') || {}).value || 8);
+      const w = Number((document.getElementById('mpp-dcf-wacc') || {}).value || 9);
+      const m = Number((document.getElementById('mpp-dcf-multiple') || {}).value || 15);
+      if (baseOcf <= 0) {
+        dcfVal.textContent = 'Implied Fair Value: Offline (load SEC XBRL FCF first)';
+        return;
+      }
+      const res = computeDCFValuation({ baseFcf: baseOcf, fcfGrowthPct: g, waccPct: w, terminalMultiple: m, sharesOut: 15000000000, netDebt: 0 });
+      dcfVal.textContent = res.ok ? ('Implied Value: $' + res.impliedPerShare + ' (g=' + g + '%, WACC=' + w + '%, ' + m + 'x)') : 'N/A';
+    };
+    const sliders = document.createElement('div');
+    sliders.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+    [
+      ['mpp-dcf-growth', 'FCF Growth %', 0, 25, 8],
+      ['mpp-dcf-wacc', 'WACC %', 5, 16, 9],
+      ['mpp-dcf-multiple', 'Terminal Mult', 8, 30, 15]
+    ].forEach(([sid, slbl, smin, smax, sval]) => {
+      const wrap = document.createElement('label');
+      wrap.className = 'flex flex-col gap-1 text-[10px] text-slate-400';
+      wrap.textContent = slbl;
+      const inp = document.createElement('input');
+      inp.id = sid;
+      inp.type = 'range';
+      inp.min = String(smin);
+      inp.max = String(smax);
+      inp.value = String(sval);
+      inp.addEventListener('input', updateDcf);
+      wrap.appendChild(inp);
+      sliders.appendChild(wrap);
+    });
+    dcfBox.appendChild(dcfTitle);
+    dcfBox.appendChild(sliders);
+    dcfBox.appendChild(dcfVal);
+    card.appendChild(dcfBox);
+    updateDcf();
     containerEl.appendChild(card);
+  }
+
+
+  function computeDCFValuation(params) {
+    const p = params || {};
+    const baseFcf = Number(p.baseFcf) || 0;
+    const g = (Number(p.fcfGrowthPct) || 8) / 100;
+    const wacc = Math.max(0.02, (Number(p.waccPct) || 9) / 100);
+    const termMult = Math.max(1, Number(p.terminalMultiple) || 15);
+    const shares = Math.max(1, Number(p.sharesOut) || 1);
+    const netDebt = Number(p.netDebt) || 0;
+    if (baseFcf <= 0) return { ok: false, impliedPerShare: null, enterpriseValue: null, equityValue: null };
+    let pvFcf = 0;
+    let fcf = baseFcf;
+    for (let yr = 1; yr <= 5; yr++) {
+      fcf = fcf * (1 + g);
+      pvFcf += fcf / Math.pow(1 + wacc, yr);
+    }
+    const pvTerm = (fcf * termMult) / Math.pow(1 + wacc, 5);
+    const ev = pvFcf + pvTerm;
+    const eq = ev - netDebt;
+    return {
+      ok: true,
+      enterpriseValue: Math.round(ev),
+      equityValue: Math.round(eq),
+      impliedPerShare: Number((eq / shares).toFixed(2))
+    };
   }
 
   return {
     buildEdgarUrls,
+    computeDCFValuation,
     parseCompanyFacts,
     fetchCompanyFundamentals,
     renderFundamentalsPanel

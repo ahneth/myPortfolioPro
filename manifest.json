@@ -2,7 +2,7 @@
   "id": "/myPortfolio/index.html",
   "name": "myPortfolioPro",
   "short_name": "myPortfolioPro",
-  "description": "Comprehensive Stock, Sector & Macro Analysis Platform (Educational & Research Tool Only)",
+  "description": "Comprehensive Stock, Sector & Macro Analysis Platform (Rebased on myPortfolio v3.21.0)",
   "start_url": "/myPortfolio/index.html",
   "scope": "/myPortfolio/",
   "display": "standalone",

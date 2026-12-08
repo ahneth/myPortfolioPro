@@ -1,4 +1,4 @@
-// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: sectors.js | App: myPortfolioPro
+// Version: 1.4.1 | Last Modified: 2026-12-08 22:22 HKT | File: sectors.js | App: myPortfolioPro
 /**
  * File: sectors.js
  * Description: 11-Sector SPDR ETF Relative Rotation Heatmap (XLK–XLC vs SPY)

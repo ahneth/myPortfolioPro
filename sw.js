@@ -1,4 +1,4 @@
-const CACHE_NAME = "myportfolio-cache-v3.18.1-20261204_0848";
+const CACHE_NAME = "myportfolio-cache-v3.21.0-20261207_2318";
 const FETCH_TIMEOUT_MS = 2500;
 const APP_SHELL = [
   "./",
@@ -64,6 +64,6 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });

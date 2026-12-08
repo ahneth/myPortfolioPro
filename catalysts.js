@@ -1,4 +1,4 @@
-// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: catalysts.js | App: myPortfolioPro
+// Version: 1.4.1 | Last Modified: 2026-12-08 22:22 HKT | File: catalysts.js | App: myPortfolioPro
 /**
  * File: catalysts.js
  * Description: Live News Catalyst Feed (Earnings, Guidance, M&A, Macro)

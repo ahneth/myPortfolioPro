@@ -1,4 +1,4 @@
-// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: research.js | App: myPortfolioPro
+// Version: 1.4.1 | Last Modified: 2026-12-08 22:22 HKT | File: research.js | App: myPortfolioPro
 /**
  * File: research.js
  * Description: Ticker Research Workbench — Live Worker/Yahoo OHLCV fetch(), Chart.js
@@ -231,8 +231,30 @@ window.PortfolioProResearch = (function () {
     }
   }
 
+
+  function buildResearchCsv(ticker, bars) {
+    const clean = String(ticker || 'TICKER').trim().toUpperCase().replace(/[^A-Z0-9.-]/g, '');
+    const disclaimer = '# Educational & Research Tool Only — Not investment advice. Zero PII / Zero Personal Balances.';
+    const header = 'Date,Open,High,Low,Close,Volume';
+    const rows = (Array.isArray(bars) ? bars : []).map((b) => [
+      new Date(b.t).toISOString().slice(0, 10),
+      b.open !== null && b.open !== undefined ? b.open : '',
+      b.high !== null && b.high !== undefined ? b.high : '',
+      b.low !== null && b.low !== undefined ? b.low : '',
+      b.close !== null && b.close !== undefined ? b.close : '',
+      b.volume || 0
+    ].join(','));
+    return {
+      ok: true,
+      zeroPii: true,
+      filename: clean + '_research_pack.csv',
+      csv: [disclaimer, header].concat(rows).join('\n')
+    };
+  }
+
   return {
     HORIZONS,
+    buildResearchCsv,
     BENCHMARKS,
     INDICATORS,
     computeSMA,

@@ -1,3 +1,16 @@
+
+function mppSafeSetDom(el, htmlStr) {
+  if (!el) return;
+  if (!htmlStr) { el.textContent = ''; return; }
+  if (typeof DOMParser === 'function') {
+    const doc = new DOMParser().parseFromString(String(htmlStr), 'text/html');
+    doc.querySelectorAll('script').forEach(s => s.remove());
+    el.replaceChildren(...Array.from(doc.body.childNodes));
+  } else {
+    el.textContent = String(htmlStr).replace(/<[^>]+>/g, '');
+  }
+}
+
 var OFFICIAL_NAMES_MAP = {
   '3195.HK': 'Hang Seng S&P 500 Index ETF',
   '3433.HK': 'CSOP FTSE US Treasury 20+ Years Index ETF',
@@ -2780,7 +2793,7 @@ function exportPortfolioToExcel() {
 
 function restorePortfolioFromExcel(file) {
   const statusMsg = document.getElementById('import-status-msg');
-  if (statusMsg) { statusMsg.className = 'text-indigo-400'; statusMsg.textContent = 'Validating and restoring workbook...'; }
+  if (statusMsg) mppSafeSetDom(statusMsg, '<span class="text-indigo-400">Validating and restoring workbook...</span>');
 
   const reader = new FileReader();
   reader.onload = function(e) {
@@ -2981,12 +2994,12 @@ function restorePortfolioFromExcel(file) {
 
       const detectedCount = portfolio?.detectedDividends?.length || 0;
       if (statusMsg) {
-        statusMsg.className = 'text-emerald-500 font-bold'; statusMsg.textContent = `Workbook restored (${detectedCount} historical dividends auto-detected)!`;
+        mppSafeSetDom(statusMsg, `<span class="text-emerald-500 font-bold"><i class="fa-solid fa-check"></i> Workbook restored (${detectedCount} historical dividends auto-detected)!</span>`);
       }
       showToast(`Portfolio restored! ${detectedCount > 0 ? `${detectedCount} historical dividends (2018+) ready for 1-click backfill in Dividends tab.` : ''}`, 'success');
     } catch (err) {
       if (typeof AppLogger !== 'undefined') AppLogger.error('Excel-IO', `Excel restore error: ${err.message}`, err);
-      if (statusMsg) { statusMsg.className = 'text-rose-500 font-bold'; statusMsg.textContent = String(err.message || 'Restore failed'); }
+      if (statusMsg) mppSafeSetDom(statusMsg, `<span class="text-rose-500 font-bold">${err.message}</span>`);
       showToast('Restore failed: ' + err.message, 'error');
     }
   };

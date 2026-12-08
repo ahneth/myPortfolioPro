@@ -1,4 +1,4 @@
-// Version: 1.1.1 | Last Modified: 2026-12-06 22:34 HKT | File: macro.js | App: myPortfolioPro
+// Version: 1.4.1 | Last Modified: 2026-12-08 22:22 HKT | File: macro.js | App: myPortfolioPro
 /**
  * File: macro.js
  * Description: Live FRED & Market Proxy Macro Regime Dashboard (^TNX, ^IRX, ^VIX,

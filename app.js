@@ -1,4 +1,17 @@
 
+function mppSafeSetDom(el, htmlStr) {
+  if (!el) return;
+  if (!htmlStr) { el.textContent = ''; return; }
+  if (typeof DOMParser === 'function') {
+    const doc = new DOMParser().parseFromString(String(htmlStr), 'text/html');
+    doc.querySelectorAll('script').forEach(s => s.remove());
+    el.replaceChildren(...Array.from(doc.body.childNodes));
+  } else {
+    el.textContent = String(htmlStr).replace(/<[^>]+>/g, '');
+  }
+}
+
+
 // Automatically purge stale Service Worker caches from older builds so updated scripts & dividend schedules load immediately
 if (typeof window !== 'undefined' && 'caches' in window) {
   caches.keys().then(keys => {
@@ -81,9 +94,9 @@ function updateThemeUI(isDark) {
   const btnLight = document.getElementById('btn-set-light-theme');
 
   if (badge) {
-    badge.innerHTML = isDark
+    mppSafeSetDom(badge, isDark
       ? '<i class="fa-solid fa-moon mr-1 text-indigo-400"></i> Dark Mode Active'
-      : '<i class="fa-solid fa-sun mr-1 text-amber-500"></i> Light Mode Active';
+      : '<i class="fa-solid fa-sun mr-1 text-amber-500"></i> Light Mode Active');
   }
   if (btnIcon) {
     btnIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
@@ -267,18 +280,18 @@ function renderVersionRegistryUI() {
   renderFooterUpdateTimestamps();
   const modBody = document.getElementById('version-registry-tbody');
   if (modBody) {
-    modBody.innerHTML = Object.entries(APP_VERSION_MANIFEST.modules).map(([file, meta]) => `
+    mppSafeSetDom(modBody, Object.entries(APP_VERSION_MANIFEST.modules).map(([file, meta]) => `
       <tr class="border-b border-slate-200/60 dark:border-slate-800 text-xs">
         <td class="py-2 px-3 font-mono font-bold text-brand-600 dark:text-brand-400">${file}</td>
         <td class="py-2 px-3 font-mono font-semibold text-slate-800 dark:text-slate-200">v${meta.version}</td>
         <td class="py-2 px-3 font-mono text-slate-500">${meta.updated}</td>
         <td class="py-2 px-3 text-slate-600 dark:text-slate-300">${meta.role}</td>
       </tr>
-    `).join('');
+    `).join(''));
   }
   const logList = document.getElementById('version-changelog-list');
   if (logList && Array.isArray(APP_VERSION_MANIFEST.changelog)) {
-    logList.innerHTML = APP_VERSION_MANIFEST.changelog.map(item => `
+    mppSafeSetDom(logList, APP_VERSION_MANIFEST.changelog.map(item => `
       <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <span class="font-mono font-bold text-purple-600 dark:text-purple-400">v${item.version}</span>
@@ -286,7 +299,7 @@ function renderVersionRegistryUI() {
           <p class="text-slate-600 dark:text-slate-300 mt-0.5">${item.summary}</p>
         </div>
       </div>
-    `).join('');
+    `).join(''));
   }
 }
 
@@ -494,7 +507,7 @@ function renderKPIs() {
     : Fin.currency(portfolio.totalStockCostBasis, false, baseCurr);
   const costSubEl = document.getElementById('kpi-cost-basis')?.nextElementSibling;
   if (costSubEl) {
-    costSubEl.innerHTML = hideMoney ? '<span>Invested Weight %</span>' : '<span>Active Cost Basis</span>';
+    mppSafeSetDom(costSubEl, hideMoney ? '<span>Invested Weight %</span>' : '<span>Active Cost Basis</span>');
   }
 
   const uEl = document.getElementById('kpi-unrealized-val');
@@ -520,9 +533,9 @@ function renderKPIs() {
     ? `${avgYocKpi.toFixed(2)}% YoC`
     : Fin.currency(portfolio.totalDividendsEarned, false, baseCurr);
   const detCount = portfolio.detectedDividends?.length || 0;
-  document.getElementById('kpi-dividends-count').innerHTML = detCount > 0
+  mppSafeSetDom(document.getElementById('kpi-dividends-count'), detCount > 0
     ? `${state.dividends.length} logged • <button onclick="switchTab('dividends')" class="text-amber-500 font-bold underline">${detCount} detected</button>`
-    : `${state.dividends.length} payouts`;
+    : `${state.dividends.length} payouts`);
 
   // XIRR & Real Inflation-Adjusted XIRR Display
   const nomXirrEl = document.getElementById('stat-xirr-nominal');
@@ -545,7 +558,7 @@ function renderKPIs() {
   if (portfolio.activeHoldings.length > 0) {
     const top = [...portfolio.activeHoldings].sort((a, b) => b.unrealizedGainPct - a.unrealizedGainPct)[0];
     const gainColor = top.unrealizedGainPct >= 0 ? 'text-emerald-500' : 'text-rose-500';
-    topBox.innerHTML = `
+    mppSafeSetDom(topBox, `
       <div>
         <div class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <span>${top.ticker}</span>
@@ -559,9 +572,9 @@ function renderKPIs() {
         <span class="text-[11px] text-slate-400 block">Signal (${top.signalScore}/100)</span>
         <span class="text-xs font-bold num-font text-brand-500">${top.signalLabel}</span>
       </div>
-    `;
+    `);
   } else {
-    topBox.innerHTML = `<span class="text-xs text-slate-400">No active holdings yet</span>`;
+    mppSafeSetDom(topBox, `<span class="text-xs text-slate-400">No active holdings yet</span>`);
   }
 
   // Yield on Cost & Forward Annual Dividend
@@ -585,7 +598,7 @@ function renderKPIs() {
   const strongBuys = portfolio.activeHoldings.filter(h => h.signalScore >= Number(state.settings?.signalStrongBuyMin ?? 78));
 
   if (targetHits.length > 0 || strongBuys.length > 0) {
-    alertBox.innerHTML = `
+    mppSafeSetDom(alertBox, `
       <div class="space-y-1.5">
         ${targetHits.length > 0 ? `
           <div class="flex items-center gap-2">
@@ -602,9 +615,9 @@ function renderKPIs() {
             <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">${strongBuys.map(s => s.ticker).join(', ')}</span>
           </div>` : ''}
       </div>
-    `;
+    `);
   } else {
-    alertBox.innerHTML = `<span class="text-xs text-slate-400">No target price or strong buy alerts triggered</span>`;
+    mppSafeSetDom(alertBox, `<span class="text-xs text-slate-400">No target price or strong buy alerts triggered</span>`);
   }
 }
 
@@ -793,7 +806,7 @@ function refreshSectorDatalist() {
     if (f?.sector) customSet.add(String(f.sector).trim());
   });
   const sorted = Array.from(customSet).filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
-  dl.innerHTML = sorted.map(s => `<option value="${s.replace(/"/g, '&quot;')}"></option>`).join('');
+  mppSafeSetDom(dl, sorted.map(s => `<option value="${s.replace(/"/g, '&quot;')}"></option>`).join(''));
 }
 window.refreshSectorDatalist = refreshSectorDatalist;
 
@@ -889,7 +902,7 @@ function populateSignalFilterDropdown(selectEl, signalLabelsList) {
     })
   ].join('');
 
-  selectEl.innerHTML = optionsHtml;
+  mppSafeSetDom(selectEl, optionsHtml);
   if (prevVal !== 'ALL' && !CANONICAL_SIGNAL_LABELS.includes(prevVal)) {
     selectEl.value = 'ALL';
     return 'ALL';
@@ -1105,10 +1118,10 @@ window.openSignalDetailModal = function(rawTicker) {
   const bodyEl = document.getElementById('signal-modal-body');
   if (!titleEl || !bodyEl) return;
 
-  titleEl.innerHTML = `<i class="fa-solid fa-Satellite-dish text-brand-500"></i> <span>${ticker} — ${f.name || staticMeta.name} (${m.signalLabel} • ${m.signalScore}/100)</span>`;
+  mppSafeSetDom(titleEl, `<i class="fa-solid fa-Satellite-dish text-brand-500"></i> <span>${ticker} — ${f.name || staticMeta.name} (${m.signalLabel} • ${m.signalScore}/100)</span>`);
 
   const pb = m.pillarBreakdown || { momentum: 0, trend: 0, valuation: 0, quality: 0 };
-  bodyEl.innerHTML = `
+  mppSafeSetDom(bodyEl, `
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
       <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
         <div class="text-[10px] uppercase text-slate-400 font-semibold">1. Momentum</div>
@@ -1171,7 +1184,7 @@ window.openSignalDetailModal = function(rawTicker) {
         <span class="font-mono font-semibold text-cyan-500">${m.divInfo?.nextExDate || 'None'} (${m.divInfo?.frequency || '-'})</span>
       </div>
     </div>
-  `;
+  `);
   openModal('modal-signal-detail');
 };
 
@@ -1257,7 +1270,7 @@ function renderHoldingsTable() {
   const emptyState = document.getElementById('holdings-empty-state');
   const signalFilterEl = document.getElementById('holdings-filter-signal');
   const activeOnlyCheckbox = document.getElementById('holdings-filter-active-only');
-  tbody.innerHTML = '';
+  tbody.textContent = '';
 
   const activeOnly = Boolean(state?.settings?.holdingsActiveOnly);
   if (activeOnlyCheckbox) {
@@ -1327,14 +1340,14 @@ function renderHoldingsTable() {
   updateHeaderSortIndicators('holdings-main-table', hSortCol, hSortOrder, 'data-sort-col');
 
   if (filteredHoldings.length === 0) {
-    tbody.innerHTML = `
+    mppSafeSetDom(tbody, `
       <tr class="text-xs text-slate-400">
         <td colspan="22" class="py-8 px-4 text-center">
           No ${activeOnly ? 'active ' : ''}holdings match your current filter.
           <button type="button" onclick="if(state.settings) state.settings.holdingsActiveOnly=false; const sEl=document.getElementById('holdings-filter-signal'); if(sEl) sEl.value='ALL'; renderHoldingsTable();" class="ml-2 text-brand-500 hover:underline font-semibold">Reset Filters (${allHoldingsList.length})</button>
         </td>
       </tr>
-    `;
+    `);
     return;
   }
 
@@ -1413,7 +1426,7 @@ function renderHoldingsTable() {
 
   const totalTr = document.createElement('tr');
   totalTr.className = 'portfolio-total-row bg-indigo-50/95 dark:bg-slate-900 border-b-2 border-indigo-500/40 font-bold text-xs';
-  totalTr.innerHTML = `
+  mppSafeSetDom(totalTr, `
     <td class="py-1.5 px-2.5 sm:px-3 sticky-col-mobile col-always max-w-[142px] sm:max-w-none bg-indigo-50 dark:bg-slate-900">
       <div class="flex items-center gap-1.5 min-w-0">
         <i class="fa-solid fa-layer-group text-indigo-500 text-xs shrink-0"></i>
@@ -1473,7 +1486,7 @@ function renderHoldingsTable() {
       All-Time Portfolio Aggregates (${baseCurr})
     </td>
     <td class="py-1.5 px-3 text-center text-slate-400 col-always">-</td>
-  `;
+  `);
   tbody.appendChild(totalTr);
 
   // =========================================================================
@@ -1609,7 +1622,7 @@ function renderHoldingsTable() {
       toggleHoldingsSector(group.sector);
     });
 
-    headerTr.innerHTML = `
+    mppSafeSetDom(headerTr, `
       <td class="py-1 sm:py-1.5 px-2.5 sm:px-3 sticky-col-mobile max-w-[142px] sm:max-w-none ${
         group.isEtf ? 'bg-emerald-50 dark:bg-slate-900' : 'bg-slate-100 dark:bg-slate-800'
       }">
@@ -1684,7 +1697,7 @@ function renderHoldingsTable() {
       <td class="py-1 sm:py-1.5 px-3 text-center text-[11px] font-semibold text-brand-600 dark:text-brand-400 col-always">
         <span data-sector-toggle-label>${isCollapsed ? 'Expand' : 'Collapse'}</span>
       </td>
-    `;
+    `);
     tbody.appendChild(headerTr);
     attachSectorDragHandlers(headerTr, group.sector, tbody, 'data-sector-group', () => visibleHoldingsSectors);
 
@@ -1744,7 +1757,7 @@ function renderHoldingsTable() {
         const low52wNative = (h.low52w && Number(h.low52w) > 0) ? Number(h.low52w) : null;
         const high52wNative = (h.high52w && Number(h.high52w) > 0) ? Number(h.high52w) : null;
 
-        tr.innerHTML = `
+        mppSafeSetDom(tr, `
           <td class="py-1 pl-2.5 pr-2 sm:py-1.5 sm:pl-6 sm:pr-3 sticky-col-mobile max-w-[142px] sm:max-w-none">
             <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
               <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-md ${isSelected ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'} flex items-center justify-center font-bold text-[9px] sm:text-[10px] shrink-0">
@@ -1882,7 +1895,7 @@ function renderHoldingsTable() {
               </button>` : ''}
             </div>
           </td>
-        `;
+        `);
         tbody.appendChild(tr);
       });
     }
@@ -1930,7 +1943,7 @@ function renderTablePaginationControls(barId, pageKey, totalItems, onPageChange,
 
   if (totalItems === 0) {
     barEl.className = 'hidden';
-    barEl.innerHTML = '';
+    barEl.textContent = '';
     tablePageState[pageKey] = 1;
     return { startIdx: 0, endIdx: 0, currentPage: 1, totalPages: 1 };
   }
@@ -1948,7 +1961,7 @@ function renderTablePaginationControls(barId, pageKey, totalItems, onPageChange,
   const prevDisabled = currentPage <= 1;
   const nextDisabled = currentPage >= totalPages;
 
-  barEl.innerHTML = `
+  mppSafeSetDom(barEl, `
     <div class="text-slate-500 dark:text-slate-400 font-medium">
       Showing <span class="font-mono font-bold text-slate-800 dark:text-slate-200">${startIdx + 1}&ndash;${endIdx}</span> of <span class="font-mono font-bold text-slate-800 dark:text-slate-200">${totalItems}</span> ${unitLabel}
       <span class="mx-1.5 text-slate-300 dark:text-slate-600">&bull;</span>
@@ -1970,7 +1983,7 @@ function renderTablePaginationControls(barId, pageKey, totalItems, onPageChange,
         Next 20 <i class="fa-solid fa-chevron-right text-[9px]"></i>
       </button>
     </div>
-  `;
+  `);
 
   const prevBtn = barEl.querySelector('[data-page-action="prev"]');
   const nextBtn = barEl.querySelector('[data-page-action="next"]');
@@ -1996,7 +2009,7 @@ function renderTransactionsTable() {
   const tickerFilter = document.getElementById('tx-search-ticker').value.trim().toUpperCase();
   const typeFilter = document.getElementById('tx-filter-type').value;
 
-  tbody.innerHTML = '';
+  tbody.textContent = '';
 
   let list = [...state.transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
   if (tickerFilter) list = list.filter(t => (t.ticker || '').toUpperCase().includes(tickerFilter));
@@ -2037,7 +2050,7 @@ function renderTransactionsTable() {
       gainCell = `<span class="font-bold num-font ${color}">${hideMoney ? '••••••' : Fin.currency(tx.realizedGain, true, tCurr)}</span>`;
     }
 
-    tr.innerHTML = `
+    mppSafeSetDom(tr, `
       <td class="py-1 sm:py-1.5 px-2.5 sm:px-3 font-mono text-slate-500">${tx.date}</td>
       <td class="py-1 sm:py-1.5 px-2.5 sm:px-3">${badgeMap[tx.type] || tx.type}</td>
       <td class="py-1 sm:py-1.5 px-2.5 sm:px-3 font-bold text-slate-900 dark:text-white">${isCashOnly ? 'CASH' : tx.ticker}</td>
@@ -2057,7 +2070,7 @@ function renderTransactionsTable() {
           </button>
         </div>
       </td>
-    `;
+    `);
     tbody.appendChild(tr);
   });
 }
@@ -2068,7 +2081,7 @@ function renderDividendsTable() {
   const tickerFilterEl = document.getElementById('div-log-filter-ticker');
   const searchFilterEl = document.getElementById('div-log-search-text');
   const filterSumEl = document.getElementById('div-log-filter-summary');
-  tbody.innerHTML = '';
+  tbody.textContent = '';
 
   const baseCurr = portfolio?.baseCurrency || state.settings.currency || 'HKD';
   const statCum = document.getElementById('div-stat-cumulative');
@@ -2091,11 +2104,11 @@ function renderDividendsTable() {
   if (tickerFilterEl) {
     const prevSelected = tickerFilterEl.value || 'ALL';
     const distinctTickers = Array.from(new Set(state.dividends.map(d => d.ticker).filter(Boolean))).sort();
-    tickerFilterEl.innerHTML = `<option value="ALL">All Tickers (${state.dividends.length})</option>` +
+    mppSafeSetDom(tickerFilterEl, `<option value="ALL">All Tickers (${state.dividends.length})</option>` +
       distinctTickers.map(t => {
         const cnt = state.dividends.filter(d => d.ticker === t).length;
         return `<option value="${t}" ${t === prevSelected ? 'selected' : ''}>${t} (${cnt})</option>`;
-      }).join('');
+      }).join(''));
     if (prevSelected !== 'ALL' && !distinctTickers.includes(prevSelected)) {
       tickerFilterEl.value = 'ALL';
     }
@@ -2110,7 +2123,7 @@ function renderDividendsTable() {
   if (detCard && detTbody) {
     if (detectedList.length === 0) {
       detCard.classList.add('hidden');
-      detTbody.innerHTML = '';
+      detTbody.textContent = '';
       if (detSumBadge) detSumBadge.textContent = '0 Detected';
       renderTablePaginationControls('detected-dividends-pagination-bar', 'divDet', 0, renderDividendsTable, 'records');
     } else {
@@ -2123,7 +2136,7 @@ function renderDividendsTable() {
       }
       const { startIdx: detStart, endIdx: detEnd } = renderTablePaginationControls('detected-dividends-pagination-bar', 'divDet', detectedList.length, renderDividendsTable, 'records');
       const pagedDetected = detectedList.slice(detStart, detEnd);
-      detTbody.innerHTML = pagedDetected.map(d => `
+      mppSafeSetDom(detTbody, pagedDetected.map(d => `
         <tr class="hover:bg-amber-50/40 dark:hover:bg-amber-950/20 transition text-xs border-b border-slate-100 dark:border-slate-800">
           <td class="py-2.5 px-4 font-mono font-bold text-slate-900 dark:text-white">${d.ticker}</td>
           <td class="py-2.5 px-3 font-mono text-amber-600 dark:text-amber-400 font-semibold">${d.exDate}</td>
@@ -2137,7 +2150,7 @@ function renderDividendsTable() {
             </button>
           </td>
         </tr>
-      `).join('');
+      `).join(''));
     }
   }
 
@@ -2150,7 +2163,7 @@ function renderDividendsTable() {
     ])).sort();
     const { startIdx: calStart, endIdx: calEnd } = renderTablePaginationControls('dividend-calendar-pagination-bar', 'divCal', allSyms.length, renderDividendsTable, 'records');
     const pagedSyms = allSyms.slice(calStart, calEnd);
-    calTbody.innerHTML = pagedSyms.map(sym => {
+    mppSafeSetDom(calTbody, pagedSyms.map(sym => {
       const held = portfolio.activeHoldings.find(h => h.ticker === sym);
       const curP = state.prices[sym]?.price || held?.currentPrice || 0;
       const d = buildDividendScheduleForTicker(sym, null, curP) || {};
@@ -2171,7 +2184,7 @@ function renderDividendsTable() {
           <td class="py-2.5 px-3 text-right num-font font-bold text-amber-500 dark:text-amber-400 unpaid-dividend-amount" title="Estimated upcoming dividend (not yet paid)">${estCash ? (hideMoney ? '••••••' : ('+' + Fin.currency(estCash, false, d.currency))) : '-'}</td>
         </tr>
       `;
-    }).join('');
+    }).join(''));
   }
 
   // Filter Logged Dividends by Ticker and Search Query (Paginated 20 rows max)
@@ -2232,7 +2245,7 @@ function renderDividendsTable() {
     tr.className = isUnpaid
       ? 'bg-amber-500/[0.03] hover:bg-amber-500/[0.08] transition text-xs'
       : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition text-xs';
-    tr.innerHTML = `
+    mppSafeSetDom(tr, `
       <td class="py-1 sm:py-1.5 px-2 sm:px-3 font-mono font-medium ${isUnpaid ? 'text-amber-600 dark:text-amber-300' : 'text-slate-800 dark:text-slate-200'} whitespace-nowrap">${div.payDate}${payDateBadge}</td>
       <td class="py-1 sm:py-1.5 px-2 sm:px-3 font-mono text-slate-400 whitespace-nowrap">${div.exDate || '-'}</td>
       <td class="py-1 sm:py-1.5 px-2 sm:px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">${div.ticker}</td>
@@ -2244,7 +2257,7 @@ function renderDividendsTable() {
           <i class="fa-solid fa-trash-can text-[11px]"></i>
         </button>
       </td>
-    `;
+    `);
     tbody.appendChild(tr);
   });
 }
@@ -2253,7 +2266,7 @@ function renderWatchlistAndFundamentals() {
   const wlTbody = document.getElementById('watchlist-table-body');
   const wlEmpty = document.getElementById('watchlist-empty-state');
   const signalFilterEl = document.getElementById('watchlist-filter-signal');
-  wlTbody.innerHTML = '';
+  wlTbody.textContent = '';
 
   const enrichedWatchlist = (state.watchlist || []).map(w => {
     const curPrice = state.prices[w.ticker]?.price || 0;
@@ -2315,14 +2328,14 @@ function renderWatchlistAndFundamentals() {
     updateHeaderSortIndicators('watchlist-main-table', wlSortCol, wlSortOrder, 'data-wl-sort-col');
 
     if (filteredWatchlist.length === 0) {
-      wlTbody.innerHTML = `
+      mppSafeSetDom(wlTbody, `
         <tr class="text-xs text-slate-400">
           <td colspan="19" class="py-8 px-4 text-center">
             No watchlist tickers currently match signal <strong class="text-slate-700 dark:text-slate-200 font-mono">${selectedSignal}</strong>.
             <button type="button" onclick="const el=document.getElementById('watchlist-filter-signal'); if(el){el.value='ALL'; renderWatchlistAndFundamentals();}" class="ml-2 text-purple-500 hover:underline font-semibold">Show All (${state.watchlist.length})</button>
           </td>
         </tr>
-      `;
+      `);
     } else {
       if (!state.settings.collapsedWatchlistSectors) state.settings.collapsedWatchlistSectors = {};
 
@@ -2408,7 +2421,7 @@ function renderWatchlistAndFundamentals() {
           toggleWatchlistSector(group.sector);
         });
 
-        headerTr.innerHTML = `
+        mppSafeSetDom(headerTr, `
           <td class="py-1 sm:py-1.5 px-2.5 sm:px-3 sticky-col-mobile max-w-[142px] sm:max-w-none ${
             group.isEtf ? 'bg-emerald-50 dark:bg-slate-900' : 'bg-slate-100 dark:bg-slate-800'
           }">
@@ -2440,7 +2453,7 @@ function renderWatchlistAndFundamentals() {
           <td class="py-1 sm:py-1.5 px-3 text-center text-[11px] font-semibold text-purple-600 dark:text-purple-400">
             <span data-wl-sector-toggle-label>${isCollapsed ? 'Expand' : 'Collapse'}</span>
           </td>
-        `;
+        `);
         wlTbody.appendChild(headerTr);
         attachSectorDragHandlers(headerTr, group.sector, wlTbody, 'data-wl-sector-group', () => visibleWlSectors);
 
@@ -2476,7 +2489,7 @@ function renderWatchlistAndFundamentals() {
               selectStockForInlineChart('watchlist', w.ticker, true);
             });
 
-            tr.innerHTML = `
+            mppSafeSetDom(tr, `
               <td class="py-1 pl-2.5 pr-2 sm:py-1.5 sm:pl-6 sm:pr-3 sticky-col-mobile max-w-[142px] sm:max-w-none">
                 <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <span class="hover:text-purple-500 underline decoration-dotted underline-offset-2 truncate">${w.ticker}</span>
@@ -2558,7 +2571,7 @@ function renderWatchlistAndFundamentals() {
                   </button>
                 </div>
               </td>
-            `;
+            `);
             wlTbody.appendChild(tr);
           });
         }
@@ -2568,7 +2581,7 @@ function renderWatchlistAndFundamentals() {
 
   // Fundamentals Matrix
   const fundTbody = document.getElementById('fundamentals-table-body');
-  fundTbody.innerHTML = '';
+  fundTbody.textContent = '';
 
   const allTickers = Array.from(new Set([
     ...portfolio.activeHoldings.map(h => h.ticker),
@@ -2576,19 +2589,47 @@ function renderWatchlistAndFundamentals() {
   ]));
 
   const cfg = state.settings || DEFAULT_QUANT_SETTINGS;
+  const globalGrowth = Number(cfg.defaultDcfGrowthPct ?? 10.0);
+  const globalDiscount = Number(cfg.defaultDcfDiscountPct ?? 9.0);
+  const globalTerminal = Number(cfg.defaultDcfTerminalPct ?? 2.5);
+  const grahamMult = Math.max(1, Number(cfg.grahamMultiplier ?? 22.5));
 
+  // Sync top valuation parameter inputs without interrupting active typing
+  const syncParamInput = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = val;
+  };
+  syncParamInput('fund-param-growth', globalGrowth);
+  syncParamInput('fund-param-discount', globalDiscount);
+  syncParamInput('fund-param-terminal', globalTerminal);
+  syncParamInput('fund-param-graham', grahamMult);
+
+  if (!state.settings.collapsedFundSectors) state.settings.collapsedFundSectors = {};
+  if (!state.settings.valuationModelByTicker) state.settings.valuationModelByTicker = {};
+
+  const fundGroupsMap = {};
   allTickers.forEach(ticker => {
     const f = state.fundamentals[ticker] || {};
+    const heldMatch = (portfolio.activeHoldings || []).find(h => h.ticker === ticker);
+    const wlMatch = (state.watchlist || []).find(w => w.ticker === ticker);
+    const staticMeta = MarketAPI.getStaticProfile(ticker);
+    const compName = f.name || heldMatch?.companyName || wlMatch?.name || staticMeta.name || ticker;
+    const rawSec = (f._userCustomSector && f.sector)
+      ? f.sector
+      : (heldMatch?.sector || wlMatch?.sector || f.sector || staticMeta.sector || 'Equities');
+    const secName = String(rawSec || 'Equities').trim() || 'Equities';
+    const isEtf = MarketAPI.isEtfSector(secName, ticker, compName);
+
     const curPrice = state.prices[ticker]?.price || 0;
-    const tCurr = state.prices[ticker]?.currency || f.currency || MarketAPI.getStaticProfile(ticker).currency || 'HKD';
+    const tCurr = state.prices[ticker]?.currency || f.currency || staticMeta.currency || 'HKD';
     const eps = Number(f.eps) || 0;
     const bvps = Number(f.bvps) || 0;
-    const grahamVal = eps > 0 && bvps > 0 ? Math.sqrt(22.5 * eps * bvps) : 0;
+    const grahamVal = eps > 0 && bvps > 0 ? Math.sqrt(grahamMult * eps * bvps) : 0;
 
     const fcfPs = Number(f.fcfPerShare) || (eps > 0 ? eps * 0.9 : 0);
-    const growth = Number(f.growth5y || cfg.defaultDcfGrowthPct || 10.0);
-    const discount = Number(f.discountRate || cfg.defaultDcfDiscountPct || 9.0);
-    const terminal = Number(f.terminalRate || cfg.defaultDcfTerminalPct || 2.5);
+    const growth = f._userCustomDcf ? Number(f.growth5y ?? globalGrowth) : globalGrowth;
+    const discount = f._userCustomDcf ? Number(f.discountRate ?? globalDiscount) : globalDiscount;
+    const terminal = f._userCustomDcf ? Number(f.terminalRate ?? globalTerminal) : globalTerminal;
 
     let dcfVal = 0;
     if (fcfPs > 0 && discount > terminal) {
@@ -2603,42 +2644,245 @@ function renderWatchlistAndFundamentals() {
       dcfVal = pvCashFlows + pvTerminal;
     }
 
-    const marginOfSafety = dcfVal > 0 && curPrice > 0 ? ((dcfVal - curPrice) / dcfVal) * 100 : 0;
+    const rec = getRecommendedValuationModel(ticker, secName, f, dcfVal, grahamVal);
+    const savedChoice = state.settings.valuationModelByTicker[ticker];
+    let activeModel = null;
+    if (savedChoice === 'dcf' && dcfVal > 0) activeModel = 'dcf';
+    else if (savedChoice === 'graham' && grahamVal > 0) activeModel = 'graham';
+    else activeModel = rec.model;
+
+    const activeFairVal = activeModel === 'dcf' ? dcfVal : (activeModel === 'graham' ? grahamVal : 0);
+    const activeModelLabel = activeModel === 'dcf' ? 'DCF Fair Value' : (activeModel === 'graham' ? 'Graham Number' : '');
+    const marginOfSafety = activeFairVal > 0 && curPrice > 0 ? ((activeFairVal - curPrice) / activeFairVal) * 100 : 0;
+    const isUndervalued = activeFairVal > 0 && curPrice > 0 && marginOfSafety > 15;
     let mosBadge = '<span class="text-slate-400">-</span>';
-    if (dcfVal > 0 && curPrice > 0) {
+    if (activeFairVal > 0 && curPrice > 0) {
+      const mosTitle = `Based on ${activeModelLabel}${savedChoice ? ' (Selected)' : ' (Recommended: ' + rec.reason + ')'}`;
       if (marginOfSafety > 15) {
-        mosBadge = `<span class="px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px]">Undervalued (+${marginOfSafety.toFixed(1)}%)</span>`;
+        mosBadge = `<span title="${mosTitle}" class="px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px]">Undervalued (+${marginOfSafety.toFixed(1)}%)</span>`;
       } else if (marginOfSafety < -15) {
-        mosBadge = `<span class="px-2 py-0.5 rounded-full font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[10px]">Overvalued (${marginOfSafety.toFixed(1)}%)</span>`;
+        mosBadge = `<span title="${mosTitle}" class="px-2 py-0.5 rounded-full font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[10px]">Overvalued (${marginOfSafety.toFixed(1)}%)</span>`;
       } else {
-        mosBadge = `<span class="px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px]">Fair Value (${marginOfSafety.toFixed(1)}%)</span>`;
+        mosBadge = `<span title="${mosTitle}" class="px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px]">Fair Value (${marginOfSafety.toFixed(1)}%)</span>`;
       }
     }
 
-    const tr = document.createElement('tr');
-    tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition text-xs';
-    tr.innerHTML = `
-      <td class="py-3 px-4 font-bold text-slate-900 dark:text-white sticky-col-mobile flex items-center gap-1.5">
-        <span>${ticker}</span>
-        <button onclick="openCalcModalForTicker('${ticker}')" class="text-brand-500 hover:text-brand-400 ml-1" title="Edit Metrics & DCF">
-          <i class="fa-solid fa-pen-to-square text-[11px]"></i>
-        </button>
+    if (!fundGroupsMap[secName]) {
+      fundGroupsMap[secName] = { sector: secName, isEtf, items: [], undervaluedCount: 0 };
+    }
+    fundGroupsMap[secName].items.push({ ticker, f, curPrice, tCurr, eps, fcfPs, grahamVal, dcfVal, mosBadge, activeModel, rec });
+    if (isUndervalued) fundGroupsMap[secName].undervaluedCount += 1;
+  });
+
+  const sortedFundGroups = Object.values(fundGroupsMap).sort((a, b) => compareSectorsByUserOrder(a.sector, b.sector, a.isEtf, b.isEtf));
+  const visibleFundSectors = sortedFundGroups.map(g => g.sector);
+
+  sortedFundGroups.forEach(group => {
+    group.items.sort((a, b) => a.ticker.localeCompare(b.ticker));
+    const isCollapsed = Boolean(state.settings.collapsedFundSectors[group.sector]);
+    const iconCls = getSectorIconClass(group.sector, group.isEtf);
+
+    const headerTr = document.createElement('tr');
+    headerTr.className = `cursor-pointer select-none border-t border-slate-200 dark:border-slate-700/80 transition ${
+      group.isEtf
+        ? 'bg-emerald-50/70 dark:bg-emerald-950/25 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/40'
+        : 'bg-slate-100/85 dark:bg-slate-800/75 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+    }`;
+    headerTr.setAttribute('data-fund-sector-group', group.sector);
+    headerTr.setAttribute('aria-expanded', String(!isCollapsed));
+    headerTr.addEventListener('click', (e) => {
+      if (e.target.closest('.sector-drag-handle')) return;
+      toggleFundamentalsSector(group.sector);
+    });
+
+    mppSafeSetDom(headerTr, `
+      <td class="py-1.5 px-2.5 sm:px-3 sticky-col-mobile max-w-[150px] sm:max-w-none ${
+        group.isEtf ? 'bg-emerald-50 dark:bg-slate-900' : 'bg-slate-100 dark:bg-slate-800'
+      }">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <span class="sector-drag-handle touch-none cursor-grab active:cursor-grabbing px-0.5 py-1 text-slate-400 hover:text-indigo-500 shrink-0" title="Drag to reorder sector">
+            <i class="fa-solid fa-grip-vertical text-[10px]"></i>
+          </span>
+          <span class="w-4 h-4 sm:w-5 sm:h-5 rounded bg-white/80 dark:bg-slate-700/80 border border-slate-200 dark:border-slate-600 flex items-center justify-center text-[9px] sm:text-[10px] text-slate-600 dark:text-slate-300 shrink-0">
+            <i class="fa-solid ${isCollapsed ? 'fa-chevron-right' : 'fa-chevron-down'}"></i>
+          </span>
+          <i class="fa-solid ${iconCls} text-[11px] sm:text-xs shrink-0"></i>
+          <span class="font-extrabold text-[11px] sm:text-sm tracking-tight text-slate-900 dark:text-white truncate" title="${group.sector}">${group.sector}</span>
+          <span class="text-[9px] sm:text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded-full bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 shrink-0">
+            ${group.items.length}
+          </span>
+        </div>
       </td>
-      <td class="py-3 px-4 text-right num-font">${f.pe || '-'}</td>
-      <td class="py-3 px-4 text-right num-font text-slate-400">${f.fwdPe || '-'}</td>
-      <td class="py-3 px-4 text-right num-font">${eps ? Fin.currency(eps, false, tCurr) : '-'}</td>
-      <td class="py-3 px-4 text-right num-font font-bold">${f.marketCap || '-'}</td>
-      <td class="py-3 px-4 text-right num-font text-slate-400">${f.debtEquity ?? '-'}</td>
-      <td class="py-3 px-4 text-right num-font">${f.roe ? f.roe + '%' : '-'}</td>
-      <td class="py-3 px-4 text-right num-font">${f.fcf || (fcfPs ? Fin.currency(fcfPs, false, tCurr) + '/sh' : '-')}</td>
-      <td class="py-3 px-4 text-right num-font text-cyan-500">${f.divYield ? f.divYield + '%' : '-'}</td>
-      <td class="py-3 px-4 text-right num-font font-bold text-indigo-500">${grahamVal > 0 ? Fin.currency(grahamVal, false, tCurr) : '-'}</td>
-      <td class="py-3 px-4 text-right num-font font-bold text-emerald-500">${dcfVal > 0 ? Fin.currency(dcfVal, false, tCurr) : '-'}</td>
-      <td class="py-3 px-4 text-center">${mosBadge}</td>
-    `;
-    fundTbody.appendChild(tr);
+      <td colspan="3" class="py-1.5 px-3 text-left">
+        ${group.undervaluedCount > 0
+          ? `<span class="px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-500 dark:text-emerald-400 border border-emerald-500/30 text-[10px]">${group.undervaluedCount} Undervalued</span>`
+          : `<span class="text-[10.5px] text-slate-400 font-mono">${group.items.length} ${group.items.length === 1 ? 'ticker' : 'tickers'}</span>`}
+      </td>
+      <td colspan="9" class="py-1.5 px-3 text-right text-[11px] font-semibold text-brand-600 dark:text-brand-400">
+        <span data-fund-sector-toggle-label>${isCollapsed ? 'Expand' : 'Collapse'}</span>
+      </td>
+    `);
+    fundTbody.appendChild(headerTr);
+    attachSectorDragHandlers(headerTr, group.sector, fundTbody, 'data-fund-sector-group', () => visibleFundSectors);
+
+    group.items.forEach(({ ticker, f, curPrice, tCurr, eps, fcfPs, grahamVal, dcfVal, mosBadge, activeModel, rec }) => {
+      const dcfActive = activeModel === 'dcf';
+      const grahamActive = activeModel === 'graham';
+      const dcfCellCls = dcfVal > 0
+        ? (dcfActive
+            ? 'cursor-pointer bg-emerald-500/20 dark:bg-emerald-500/25 ring-1 ring-inset ring-emerald-500/50 text-emerald-600 dark:text-emerald-300 font-extrabold'
+            : 'cursor-pointer text-emerald-500/75 hover:bg-emerald-500/10 hover:text-emerald-500 font-semibold')
+        : 'text-slate-400';
+      const grahamCellCls = grahamVal > 0
+        ? (grahamActive
+            ? 'cursor-pointer bg-indigo-500/20 dark:bg-indigo-500/25 ring-1 ring-inset ring-indigo-500/50 text-indigo-600 dark:text-indigo-300 font-extrabold'
+            : 'cursor-pointer text-indigo-500/75 hover:bg-indigo-500/10 hover:text-indigo-500 font-semibold')
+        : 'text-slate-400';
+      const dcfTitle = dcfVal > 0
+        ? (dcfActive ? `Active model: DCF Fair Value (${rec.model === 'dcf' ? 'Recommended: ' + rec.reason : 'User selected'})` : 'Click to use DCF Fair Value for Margin of Safety')
+        : 'DCF unavailable (negative or missing FCF)';
+      const grahamTitle = grahamVal > 0
+        ? (grahamActive ? `Active model: Graham Number (${rec.model === 'graham' ? 'Recommended: ' + rec.reason : 'User selected'})` : 'Click to use Graham Number for Margin of Safety')
+        : 'Graham Number unavailable (missing EPS or BVPS)';
+
+      const tr = document.createElement('tr');
+      tr.className = `hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition text-xs ${isCollapsed ? 'hidden' : ''}`;
+      tr.setAttribute('data-fund-sector-item', group.sector);
+      mppSafeSetDom(tr, `
+        <td class="py-2.5 px-4 font-bold text-slate-900 dark:text-white sticky-col-mobile flex items-center gap-1.5">
+          <span>${ticker}</span>
+          <button onclick="openCalcModalForTicker('${ticker}')" class="text-brand-500 hover:text-brand-400 ml-1" title="Edit Metrics & DCF">
+            <i class="fa-solid fa-pen-to-square text-[11px]"></i>
+          </button>
+        </td>
+        <td class="py-2.5 px-4 text-center">${mosBadge}</td>
+        <td class="py-2.5 px-4 text-right num-font font-semibold text-slate-900 dark:text-white">${curPrice > 0 ? Fin.currency(curPrice, false, tCurr) : '-'}</td>
+        <td ${dcfVal > 0 ? `onclick="setTickerValuationModel('${ticker}', 'dcf')"` : ''} title="${dcfTitle}" class="py-2.5 px-4 text-right num-font transition ${dcfCellCls}">${dcfVal > 0 ? Fin.currency(dcfVal, false, tCurr) : '-'}</td>
+        <td ${grahamVal > 0 ? `onclick="setTickerValuationModel('${ticker}', 'graham')"` : ''} title="${grahamTitle}" class="py-2.5 px-4 text-right num-font transition ${grahamCellCls}">${grahamVal > 0 ? Fin.currency(grahamVal, false, tCurr) : '-'}</td>
+        <td class="py-2.5 px-4 text-right num-font">${f.pe || '-'}</td>
+        <td class="py-2.5 px-4 text-right num-font text-slate-400">${f.fwdPe || '-'}</td>
+        <td class="py-2.5 px-4 text-right num-font">${eps ? Fin.currency(eps, false, tCurr) : '-'}</td>
+        <td class="py-2.5 px-4 text-right num-font font-bold">${f.marketCap || '-'}</td>
+        <td class="py-2.5 px-4 text-right num-font text-slate-400">${f.debtEquity ?? '-'}</td>
+        <td class="py-2.5 px-4 text-right num-font">${f.roe ? f.roe + '%' : '-'}</td>
+        <td class="py-2.5 px-4 text-right num-font">${f.fcf || (fcfPs ? Fin.currency(fcfPs, false, tCurr) + '/sh' : '-')}</td>
+        <td class="py-2.5 px-4 text-right num-font text-cyan-500">${f.divYield ? f.divYield + '%' : '-'}</td>
+      `);
+      fundTbody.appendChild(tr);
+    });
   });
 }
+
+function toggleFundamentalsSector(sectorName) {
+  if (!state.settings.collapsedFundSectors) state.settings.collapsedFundSectors = {};
+  const isCollapsed = !state.settings.collapsedFundSectors[sectorName];
+  state.settings.collapsedFundSectors[sectorName] = isCollapsed;
+  saveState();
+
+  const tbody = document.getElementById('fundamentals-table-body');
+  if (!tbody) return;
+  tbody.querySelectorAll('tr[data-fund-sector-item]').forEach(row => {
+    if (row.getAttribute('data-fund-sector-item') === sectorName) {
+      row.classList.toggle('hidden', isCollapsed);
+    }
+  });
+  tbody.querySelectorAll('tr[data-fund-sector-group]').forEach(hdr => {
+    if (hdr.getAttribute('data-fund-sector-group') === sectorName) {
+      hdr.setAttribute('aria-expanded', String(!isCollapsed));
+      const chev = hdr.querySelector('i.fa-chevron-right, i.fa-chevron-down');
+      if (chev) {
+        chev.classList.toggle('fa-chevron-right', isCollapsed);
+        chev.classList.toggle('fa-chevron-down', !isCollapsed);
+      }
+      const lbl = hdr.querySelector('[data-fund-sector-toggle-label]');
+      if (lbl) lbl.textContent = isCollapsed ? 'Expand' : 'Collapse';
+    }
+  });
+}
+window.toggleFundamentalsSector = toggleFundamentalsSector;
+
+function setAllFundamentalsSectorsCollapsed(collapsed) {
+  if (!state.settings.collapsedFundSectors) state.settings.collapsedFundSectors = {};
+  const isCollapsed = Boolean(collapsed);
+  const tbody = document.getElementById('fundamentals-table-body');
+  if (tbody) {
+    tbody.querySelectorAll('tr[data-fund-sector-group]').forEach(hdr => {
+      const sec = hdr.getAttribute('data-fund-sector-group');
+      if (sec) state.settings.collapsedFundSectors[sec] = isCollapsed;
+      hdr.setAttribute('aria-expanded', String(!isCollapsed));
+      const chev = hdr.querySelector('i.fa-chevron-right, i.fa-chevron-down');
+      if (chev) {
+        chev.classList.toggle('fa-chevron-right', isCollapsed);
+        chev.classList.toggle('fa-chevron-down', !isCollapsed);
+      }
+      const lbl = hdr.querySelector('[data-fund-sector-toggle-label]');
+      if (lbl) lbl.textContent = isCollapsed ? 'Expand' : 'Collapse';
+    });
+    tbody.querySelectorAll('tr[data-fund-sector-item]').forEach(row => {
+      row.classList.toggle('hidden', isCollapsed);
+    });
+  }
+  saveState();
+}
+window.setAllFundamentalsSectorsCollapsed = setAllFundamentalsSectorsCollapsed;
+
+function parseApproxMarketCapUsd(f, ticker) {
+  let raw = Number(f?.marketCapRaw || 0);
+  const str = String(f?.marketCap || '').trim();
+  if (!(raw > 0) && str) {
+    const m = str.match(/([\d.]+)\s*([TMBK])/i);
+    if (m) {
+      const num = parseFloat(m[1]);
+      const unit = m[2].toUpperCase();
+      const mult = unit === 'T' ? 1e12 : (unit === 'B' ? 1e9 : (unit === 'M' ? 1e6 : 1e3));
+      raw = num * mult;
+    }
+  }
+  if (!(raw > 0)) return 0;
+  const isHk = String(ticker || '').toUpperCase().endsWith('.HK') || str.includes('HK$');
+  const isCny = str.includes('¥');
+  if (isHk) return raw / 7.8;
+  if (isCny) return raw / 7.2;
+  return raw;
+}
+
+function getRecommendedValuationModel(ticker, secName, f, dcfVal, grahamVal) {
+  const hasDcf = dcfVal > 0;
+  const hasGraham = grahamVal > 0;
+  if (!hasDcf && !hasGraham) return { model: null, reason: 'No valuation data' };
+  if (hasGraham && !hasDcf) return { model: 'graham', reason: 'DCF unavailable' };
+  if (hasDcf && !hasGraham) return { model: 'dcf', reason: 'Graham unavailable' };
+
+  const sym = String(ticker || '').toUpperCase();
+  const sec = String(secName || f?.sector || '').toLowerCase();
+  const isHkOrUk = sym.endsWith('.HK') || sym.endsWith('.L');
+  const mcapUsd = parseApproxMarketCapUsd(f, sym);
+
+  // Asset-heavy, regulated, cyclical, or financial sectors -> Graham Number
+  if (/(bank|financ|insur|real estate|property|reit|utilit|energy|oil|gas|coal|material|mining|metal|industrial|conglomerate|infra|rail|transport|telecom)/i.test(sec)) {
+    return { model: 'graham', reason: `${secName || 'Asset-heavy'} · Book-value anchored` };
+  }
+  // Asset-light cash-flow compounders -> 2-Stage DCF
+  if (/(tech|software|semi|health|pharma|bio|consumer|retail|internet|comm|media|service)/i.test(sec)) {
+    return { model: 'dcf', reason: `${secName || 'Growth'} · Cash-flow compounder` };
+  }
+  // Market & Market-Cap tie-breaker for general equities:
+  // Mature HK/UK large-caps (>= $10B USD) lean Graham; US or smaller growth caps lean DCF
+  if (isHkOrUk && mcapUsd >= 10e9) {
+    return { model: 'graham', reason: 'HK/UK Large-Cap Value' };
+  }
+  return { model: 'dcf', reason: isHkOrUk ? 'Growth / Mid-Cap FCF' : 'US Market · Cash-flow focus' };
+}
+window.getRecommendedValuationModel = getRecommendedValuationModel;
+
+function setTickerValuationModel(ticker, model) {
+  if (!ticker || (model !== 'dcf' && model !== 'graham')) return;
+  if (!state.settings.valuationModelByTicker) state.settings.valuationModelByTicker = {};
+  state.settings.valuationModelByTicker[ticker] = model;
+  saveState();
+  renderWatchlistAndFundamentals();
+}
+window.setTickerValuationModel = setTickerValuationModel;
 
 // ============================================================================
 // 10. MARKET INTELLIGENCE & COMPANY NEWS TAB RENDERER
@@ -2691,16 +2935,16 @@ function renderNewsTab() {
   }
 
   if (filtered.length === 0) {
-    container.innerHTML = `
+    mppSafeSetDom(container, `
       <div class="col-span-full p-10 text-center text-slate-400 text-xs bg-white dark:bg-dark-card rounded-2xl border border-slate-200 dark:border-dark-border">
         <i class="fa-solid fa-newspaper text-3xl mb-2 opacity-30"></i>
         <p class="font-medium">No news articles match your current filter</p>
       </div>
-    `;
+    `);
     return;
   }
 
-  container.innerHTML = filtered.map(art => {
+  mppSafeSetDom(container, filtered.map(art => {
     const sentLabel = art.sentimentLabel || 'NEUTRAL';
     const sentCls = sentLabel === 'BULLISH'
       ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
@@ -2744,7 +2988,7 @@ function renderNewsTab() {
         </div>
       </div>
     `;
-  }).join('');
+  }).join(''));
 }
 window.renderNewsTab = renderNewsTab;
 
@@ -2808,7 +3052,7 @@ window.runRebalanceSimulation = function() {
 
     if (trimCandidates.length > 0) {
       trimBox.classList.remove('hidden');
-      trimBox.innerHTML = `
+      mppSafeSetDom(trimBox, `
         <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs space-y-2">
           <div class="font-bold text-amber-600 dark:text-amber-400 flex items-center justify-between">
             <span><i class="fa-solid fa-scale-unbalanced mr-1.5"></i>Offload &amp; Concentration Trim Alerts (Signal / &gt;${maxWeightPct}% Weight)</span>
@@ -2829,10 +3073,10 @@ window.runRebalanceSimulation = function() {
             `).join('')}
           </div>
         </div>
-      `;
+      `);
     } else {
       trimBox.classList.add('hidden');
-      trimBox.innerHTML = '';
+      trimBox.textContent = '';
     }
   }
 
@@ -2871,7 +3115,7 @@ window.runRebalanceSimulation = function() {
   let pool = candidates.filter(c => c.price > 0 && c.signalScore >= 50);
   if (pool.length === 0) pool = candidates.filter(c => c.price > 0);
   if (pool.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-slate-400 text-xs">Add holdings or watchlist items first.</td></tr>';
+    mppSafeSetDom(tbody, '<tr><td colspan="7" class="py-4 text-center text-slate-400 text-xs">Add holdings or watchlist items first.</td></tr>');
     return;
   }
 
@@ -2889,7 +3133,7 @@ window.runRebalanceSimulation = function() {
   });
   const totalWeight = weightDenominators.reduce((a, b) => a + b, 0);
 
-  tbody.innerHTML = topPicks.map((p, idx) => {
+  mppSafeSetDom(tbody, topPicks.map((p, idx) => {
     const allocShare = weightDenominators[idx] / totalWeight;
     const allocBase = cashToDeploy * allocShare;
     const priceBase = Fin.convertCurrency(p.price, p.currency, baseCurr);
@@ -2912,7 +3156,7 @@ window.runRebalanceSimulation = function() {
         </td>
       </tr>
     `;
-  }).join('');
+  }).join(''));
 };
 
 // ============================================================================
@@ -3099,7 +3343,6 @@ function switchTab(target) {
       });
     }
   }
-
   const pane = document.getElementById(`tab-content-${target}`);
   if (pane) pane.classList.remove('hidden');
   const kpiSec = document.getElementById('kpi-summary-section');
@@ -3134,11 +3377,11 @@ function showToast(message, type = 'info') {
   if (type === 'error') icon = 'fa-circle-xmark text-rose-400';
 
   toast.className = 'pointer-events-auto p-3.5 rounded-xl bg-slate-900/95 text-white border border-slate-700 shadow-2xl flex items-center gap-3 text-xs transition-all duration-300';
-  toast.innerHTML = `
+  mppSafeSetDom(toast, `
     <i class="fa-solid ${icon} text-base"></i>
     <span class="flex-1 font-medium">${message}</span>
     <button class="text-slate-400 hover:text-white" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
-  `;
+  `);
   container.appendChild(toast);
   setTimeout(() => toast.remove(), 4500);
 }
@@ -3312,14 +3555,14 @@ function updateTradeModalFields(type, isEdit = false) {
     document.getElementById('trade-ticker').removeAttribute('required');
     document.getElementById('trade-shares').removeAttribute('required');
     document.getElementById('trade-price').removeAttribute('required');
-    title.innerHTML = `<i class="fa-solid fa-money-bill-transfer text-indigo-500"></i> ${isEdit ? `Edit ${type} Cash Transaction` : (type === 'DEPOSIT' ? 'Deposit Cash' : 'Withdraw Cash')}`;
+    mppSafeSetDom(title, `<i class="fa-solid fa-money-bill-transfer text-indigo-500"></i> ${isEdit ? `Edit ${type} Cash Transaction` : (type === 'DEPOSIT' ? 'Deposit Cash' : 'Withdraw Cash')}`);
   } else {
     stockFields.classList.remove('hidden');
     cashFields.classList.add('hidden');
     document.getElementById('trade-ticker').setAttribute('required', 'true');
     document.getElementById('trade-shares').setAttribute('required', 'true');
     document.getElementById('trade-price').setAttribute('required', 'true');
-    title.innerHTML = `<i class="fa-solid fa-money-bill-trend-up text-brand-500"></i> ${actionVerb} ${type} Order`;
+    mppSafeSetDom(title, `<i class="fa-solid fa-money-bill-trend-up text-brand-500"></i> ${actionVerb} ${type} Order`);
   }
 }
 
@@ -3570,21 +3813,21 @@ function updateWatchlistModalRecPreview(rawTicker) {
   const previewEl = document.getElementById('wl-rec-levels-preview');
   if (!previewEl) return;
   if (!sym) {
-    previewEl.innerHTML = 'Enter a ticker symbol above to preview calculated Recommended Sell &amp; Stop-Loss levels.';
+    mppSafeSetDom(previewEl, 'Enter a ticker symbol above to preview calculated Recommended Sell &amp; Stop-Loss levels.');
     return;
   }
   const curP = state?.prices?.[sym]?.price || 0;
   const curr = state?.prices?.[sym]?.currency || state?.fundamentals?.[sym]?.currency || MarketAPI.getStaticProfile(sym).currency || 'HKD';
   const pm = computeStockPriceMetrics(sym, curP);
   if (!pm || (!pm.recommendedSellPrice && !pm.recommendedStopLoss)) {
-    previewEl.innerHTML = `<span class="text-slate-400">Live price / history will be fetched on save to compute Recommended levels for <strong>${sym}</strong>.</span>`;
+    mppSafeSetDom(previewEl, `<span class="text-slate-400">Live price / history will be fetched on save to compute Recommended levels for <strong>${sym}</strong>.</span>`);
     return;
   }
-  previewEl.innerHTML = `
+  mppSafeSetDom(previewEl, `
     <span>Quant Recommended (${curr}):</span>
     <strong class="text-pink-500 ml-1">Sell ${pm.recommendedSellPrice ? Fin.currency(pm.recommendedSellPrice, false, curr) : '-'}</strong> &bull;
     <strong class="text-red-700 dark:text-red-500">Stop ${pm.recommendedStopLoss ? Fin.currency(pm.recommendedStopLoss, false, curr) : '-'}</strong>
-  `;
+  `);
 }
 
 window.copyRecommendedToCustomInModal = function(mode) {
@@ -3638,7 +3881,7 @@ function openWatchlistModal(editTicker = null) {
 
   if (existing) {
     const fund = state.fundamentals?.[existing.ticker] || {};
-    if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-pen-to-square text-purple-500"></i> Edit Watchlist Ticker (${existing.ticker})`;
+    if (titleEl) mppSafeSetDom(titleEl, `<i class="fa-solid fa-pen-to-square text-purple-500"></i> Edit Watchlist Ticker (${existing.ticker})`);
     if (submitBtn) submitBtn.textContent = 'Save Changes';
     if (tickerInput) tickerInput.value = existing.ticker;
     const compName = existing.name || fund.name || MarketAPI.getStaticProfile(existing.ticker)?.name || '';
@@ -3649,7 +3892,7 @@ function openWatchlistModal(editTicker = null) {
     if (custStopEl) custStopEl.value = (existing.customStopLoss ?? fund.customStopLoss) || '';
     updateWatchlistModalRecPreview(existing.ticker);
   } else {
-    if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-binoculars text-purple-500"></i> Add Ticker to Watchlist`;
+    if (titleEl) mppSafeSetDom(titleEl, `<i class="fa-solid fa-binoculars text-purple-500"></i> Add Ticker to Watchlist`);
     if (submitBtn) submitBtn.textContent = 'Add & Fetch API Data';
     if (tickerInput) tickerInput.value = '';
     if (nameInput) nameInput.value = '';
@@ -3791,7 +4034,7 @@ window.openEditHoldingModal = function(rawTicker) {
   editingHoldingOriginalTicker = ticker;
   const titleEl = document.getElementById('edit-holding-modal-title');
   if (titleEl) {
-    titleEl.innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-500"></i> Edit Holding (${ticker})`;
+    mppSafeSetDom(titleEl, `<i class="fa-solid fa-pen-to-square text-amber-500"></i> Edit Holding (${ticker})`);
   }
   document.getElementById('edit-holding-ticker').value = ticker;
   document.getElementById('edit-holding-name').value = h?.companyName || fund.name || staticMeta.name || ticker;
@@ -3812,11 +4055,11 @@ window.openEditHoldingModal = function(rawTicker) {
   const recPreviewEl = document.getElementById('edit-holding-rec-levels-preview');
   if (recPreviewEl) {
     const pm = computeStockPriceMetrics(ticker, h?.currentPrice || state.prices[ticker]?.price || 0, null, h?.avgCost || null);
-    recPreviewEl.innerHTML = `
+    mppSafeSetDom(recPreviewEl, `
       <span>Quant Recommended (${curr}):</span>
       <strong class="text-pink-500 ml-1">Sell ${pm?.recommendedSellPrice ? Fin.currency(pm.recommendedSellPrice, false, curr) : '-'}</strong> &bull;
       <strong class="text-red-700 dark:text-red-500">Stop ${pm?.recommendedStopLoss ? Fin.currency(pm.recommendedStopLoss, false, curr) : '-'}</strong>
-    `;
+    `);
   }
 
   const errEl = document.getElementById('edit-holding-error-msg');
@@ -3990,7 +4233,7 @@ window.deleteFromWatchlist = function(ticker) {
 // ============================================================================
 function populateCalculatorTickers() {
   const select = document.getElementById('calc-ticker-select');
-  select.innerHTML = '';
+  select.textContent = '';
   const allTickers = Array.from(new Set([
     ...portfolio.activeHoldings.map(h => h.ticker),
     ...state.watchlist.map(w => w.ticker)
@@ -4097,7 +4340,8 @@ function saveValuationFromModal() {
     fcfPerShare: parseFloat(document.getElementById('calc-dcf-fcf').value) || 0,
     growth5y: parseFloat(document.getElementById('calc-dcf-growth').value) || 10,
     discountRate: parseFloat(document.getElementById('calc-dcf-discount').value) || 9,
-    terminalRate: parseFloat(document.getElementById('calc-dcf-terminal').value) || 2.5
+    terminalRate: parseFloat(document.getElementById('calc-dcf-terminal').value) || 2.5,
+    _userCustomDcf: true
   };
 
   recalculatePortfolio();
@@ -4283,6 +4527,35 @@ function setupEventListeners() {
   on('btn-fetch-monthly-history', 'click', () => syncHistoricalPricesFromCloudflare(true));
   on('btn-fetch-fundamentals-api', 'click', syncFundamentalsViaAPI);
 
+  // Configurable Intrinsic Valuation Parameters Bar (v3.19.2)
+  const applyFundParamsChange = () => {
+    if (!state.settings) state.settings = { ...DEFAULT_QUANT_SETTINGS };
+    const g = parseFloat(document.getElementById('fund-param-growth')?.value);
+    const d = parseFloat(document.getElementById('fund-param-discount')?.value);
+    const t = parseFloat(document.getElementById('fund-param-terminal')?.value);
+    const gm = parseFloat(document.getElementById('fund-param-graham')?.value);
+    if (Number.isFinite(g)) state.settings.defaultDcfGrowthPct = g;
+    if (Number.isFinite(d)) state.settings.defaultDcfDiscountPct = d;
+    if (Number.isFinite(t)) state.settings.defaultDcfTerminalPct = t;
+    if (Number.isFinite(gm) && gm >= 1) state.settings.grahamMultiplier = gm;
+    saveState();
+    renderWatchlistAndFundamentals();
+  };
+  ['fund-param-growth', 'fund-param-discount', 'fund-param-terminal', 'fund-param-graham'].forEach(id => {
+    on(id, 'input', applyFundParamsChange);
+    on(id, 'change', applyFundParamsChange);
+  });
+  on('btn-reset-fund-params', 'click', () => {
+    if (!state.settings) state.settings = { ...DEFAULT_QUANT_SETTINGS };
+    state.settings.defaultDcfGrowthPct = 10.0;
+    state.settings.defaultDcfDiscountPct = 9.0;
+    state.settings.defaultDcfTerminalPct = 2.5;
+    state.settings.grahamMultiplier = 22.5;
+    saveState();
+    renderWatchlistAndFundamentals();
+    showToast('Reset intrinsic valuation parameters to defaults (10% / 9% / 2.5% / 22.5×)', 'info');
+  });
+
   // Cloudflare Worker Manual Sync Controls (Settings, Dividends & News)
   on('btn-trigger-gh-prices', 'click', () => syncHistoricalPricesFromCloudflare(true));
   on('btn-settings-sync-dividends', 'click', () => syncDividendsFromCloudflare(true));
@@ -4441,10 +4714,10 @@ function setupEventListeners() {
         navigator.clipboard.writeText(code).catch(() => {});
       }
       const kb = (code.length / 1024).toFixed(1);
-      if (msgEl) msgEl.innerHTML = `<span class="text-emerald-500"><i class="fa-solid fa-circle-check mr-1"></i>Sync Code generated &amp; copied to clipboard (${kb} KB). Paste it on your other device to sync.</span>`;
+      if (msgEl) mppSafeSetDom(msgEl, `<span class="text-emerald-500"><i class="fa-solid fa-circle-check mr-1"></i>Sync Code generated &amp; copied to clipboard (${kb} KB). Paste it on your other device to sync.</span>`);
       if (typeof showToast === 'function') showToast(`Sync Code copied (${kb} KB)!`, 'success');
     } catch (err) {
-      if (msgEl) msgEl.innerHTML = `<span class="text-rose-500">Failed to generate Sync Code: ${err.message}</span>`;
+      if (msgEl) mppSafeSetDom(msgEl, `<span class="text-rose-500">Failed to generate Sync Code: ${err.message}</span>`);
     }
   });
   on('btn-restore-sync-code', 'click', () => {
@@ -4452,16 +4725,16 @@ function setupEventListeners() {
     const msgEl = document.getElementById('sync-code-status-msg');
     const raw = inpEl ? inpEl.value.trim() : '';
     if (!raw) {
-      if (msgEl) msgEl.innerHTML = '<span class="text-amber-500">Please paste a Sync Code (MP38:...) first.</span>';
+      if (msgEl) mppSafeSetDom(msgEl, '<span class="text-amber-500">Please paste a Sync Code (MP38:...) first.</span>');
       return;
     }
     try {
       const res = restoreFromCrossDeviceSyncCode(raw);
       if (inpEl) inpEl.value = '';
-      if (msgEl) msgEl.innerHTML = `<span class="text-emerald-500"><i class="fa-solid fa-circle-check mr-1"></i>Restored ${res.txCount} transactions, ${res.divCount} dividends, ${res.wlCount} watchlist tickers &amp; ${res.simCount} simulated trades! Syncing live market data...</span>`;
+      if (msgEl) mppSafeSetDom(msgEl, `<span class="text-emerald-500"><i class="fa-solid fa-circle-check mr-1"></i>Restored ${res.txCount} transactions, ${res.divCount} dividends, ${res.wlCount} watchlist tickers &amp; ${res.simCount} simulated trades! Syncing live market data...</span>`);
       if (typeof showToast === 'function') showToast('Portfolio restored from Sync Code!', 'success');
     } catch (err) {
-      if (msgEl) msgEl.innerHTML = `<span class="text-rose-500"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${err.message}</span>`;
+      if (msgEl) mppSafeSetDom(msgEl, `<span class="text-rose-500"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${err.message}</span>`);
     }
   });
 
@@ -4948,17 +5221,17 @@ function renderDashboardActionRadar() {
   }
 
   if (alerts.length === 0) {
-    box.innerHTML = '<span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> All holdings &amp; watchlist levels are comfortably inside normal range.</span>';
+    mppSafeSetDom(box, '<span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> All holdings &amp; watchlist levels are comfortably inside normal range.</span>');
     return;
   }
 
-  box.innerHTML = alerts.slice(0, 14).map(a => `
+  mppSafeSetDom(box, alerts.slice(0, 14).map(a => `
     <button type="button" onclick="jumpToTickerChart('${a.tabType}', '${a.sym}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer ${a.cls}" title="Jump to ${a.sym} chart (${a.detail})">
       <span class="font-bold">${a.sym}</span>
       <span class="text-[9.5px] font-mono opacity-90">${a.tag}</span>
       ${a.detail ? `<span class="text-[9.5px] opacity-75 hidden sm:inline">· ${a.detail}</span>` : ''}
     </button>
-  `).join('');
+  `).join(''));
 }
 window.renderDashboardActionRadar = renderDashboardActionRadar;
 
@@ -5056,12 +5329,12 @@ function updateTradeSimTotalsUI() {
 
   if (!tfoot) return;
   if (rows.length === 0) {
-    tfoot.innerHTML = '';
+    tfoot.textContent = '';
     return;
   }
 
   const netCls = netCostBase > 0 ? 'text-amber-600 dark:text-amber-400' : (netCostBase < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-200');
-  tfoot.innerHTML = `
+  mppSafeSetDom(tfoot, `
     <tr>
       <td class="py-2 px-3 sticky-col-mobile bg-indigo-50 dark:bg-slate-900 font-extrabold text-slate-900 dark:text-white">
         TOTAL COST (${rows.length})
@@ -5081,7 +5354,7 @@ function updateTradeSimTotalsUI() {
         ${hideMoney ? '' : `Est. Cash After Sim: <strong class="${estCashAfter >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">${Fin.currency(estCashAfter, false, baseCurr)}</strong>`}
       </td>
     </tr>
-  `;
+  `);
 }
 
 window.onTradeSimInputChange = function(rowId, field, value) {
@@ -5114,37 +5387,37 @@ window.onTradeSimInputChange = function(rowId, field, value) {
   const costCell = tr.querySelector('[data-sim-cost]');
   if (costCell) {
     if (hideMoney) {
-      costCell.innerHTML = '<span class="text-slate-400 font-mono">••••</span>';
+      mppSafeSetDom(costCell, '<span class="text-slate-400 font-mono">••••</span>');
     } else if (m.tradeAmountNative > 0) {
       const signCls = m.side === 'BUY' ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400';
       const subBase = (m.curr !== m.baseCurr) ? `<div class="text-[9.5px] font-mono text-slate-400">${Fin.currency(m.signedCostBase, true, m.baseCurr)}</div>` : '';
-      costCell.innerHTML = `<div class="font-bold num-font ${signCls}">${Fin.currency(m.signedCostNative, true, m.curr)}</div>${subBase}`;
+      mppSafeSetDom(costCell, `<div class="font-bold num-font ${signCls}">${Fin.currency(m.signedCostNative, true, m.curr)}</div>${subBase}`);
     } else {
-      costCell.innerHTML = '<span class="text-slate-400 font-mono">-</span>';
+      mppSafeSetDom(costCell, '<span class="text-slate-400 font-mono">-</span>');
     }
   }
 
   const shCell = tr.querySelector('[data-sim-shares-ba]');
   if (shCell) {
-    shCell.innerHTML = hideMoney
+    mppSafeSetDom(shCell, hideMoney
       ? '<span class="text-slate-400 font-mono">••••</span>'
-      : `<span class="text-slate-400">${Fin.shares(m.beforeShares)}</span> <span class="text-slate-400 mx-0.5">&rarr;</span> <strong class="text-slate-900 dark:text-white">${Fin.shares(m.afterShares)}</strong>`;
+      : `<span class="text-slate-400">${Fin.shares(m.beforeShares)}</span> <span class="text-slate-400 mx-0.5">&rarr;</span> <strong class="text-slate-900 dark:text-white">${Fin.shares(m.afterShares)}</strong>`);
   }
 
   const mvCell = tr.querySelector('[data-sim-mv-ba]');
   if (mvCell) {
-    mvCell.innerHTML = hideMoney
+    mppSafeSetDom(mvCell, hideMoney
       ? '<span class="text-slate-400 font-mono">••••••</span>'
-      : `<span class="text-slate-400">${Fin.currency(m.beforeMvBase, false, m.baseCurr)}</span> <span class="text-slate-400 mx-0.5">&rarr;</span> <strong class="text-slate-900 dark:text-white">${Fin.currency(m.afterMvBase, false, m.baseCurr)}</strong>`;
+      : `<span class="text-slate-400">${Fin.currency(m.beforeMvBase, false, m.baseCurr)}</span> <span class="text-slate-400 mx-0.5">&rarr;</span> <strong class="text-slate-900 dark:text-white">${Fin.currency(m.afterMvBase, false, m.baseCurr)}</strong>`);
   }
 
   const avgCell = tr.querySelector('[data-sim-avg-ba]');
   if (avgCell) {
     const bTxt = m.beforeAvgCost > 0 ? Fin.currency(m.beforeAvgCost, false, m.curr) : '-';
     const aTxt = m.afterAvgCost > 0 ? Fin.currency(m.afterAvgCost, false, m.curr) : '-';
-    avgCell.innerHTML = hideMoney
+    mppSafeSetDom(avgCell, hideMoney
       ? '<span class="text-slate-400 font-mono">••••</span>'
-      : `<span class="text-slate-400">${bTxt}</span> <span class="text-slate-400 mx-0.5">&rarr;</span> <strong class="text-slate-900 dark:text-white">${aTxt}</strong>`;
+      : `<span class="text-slate-400">${bTxt}</span> <span class="text-slate-400 mx-0.5">&rarr;</span> <strong class="text-slate-900 dark:text-white">${aTxt}</strong>`);
   }
 
   updateTradeSimTotalsUI();
@@ -5209,24 +5482,24 @@ function renderTradeSimulationTable() {
     const known = new Set();
     (portfolio?.allHoldings || []).forEach(h => known.add(h.ticker));
     (state?.watchlist || []).forEach(w => known.add(w.ticker));
-    dl.innerHTML = Array.from(known).sort().map(t => `<option value="${t}"></option>`).join('');
+    mppSafeSetDom(dl, Array.from(known).sort().map(t => `<option value="${t}"></option>`).join(''));
   }
 
   const rows = Array.isArray(state?.tradeSimRows) ? state.tradeSimRows : [];
   if (rows.length === 0) {
-    tbody.innerHTML = `
+    mppSafeSetDom(tbody, `
       <tr>
         <td colspan="25" class="py-6 px-4 text-center text-xs text-slate-400">
           Add any ticker above to simulate Buy/Sell orders inline and preview Before &rarr; After Shares, Market Value, Avg Cost &amp; Total Cost.
         </td>
       </tr>
-    `;
+    `);
     updateTradeSimTotalsUI();
     return;
   }
 
   const hideMoney = Fin.isPrivacyMode();
-  tbody.innerHTML = '';
+  tbody.textContent = '';
   rows.forEach(row => {
     const m = computeTradeSimRowMetrics(row);
     const wm = typeof computeStockPriceMetrics === 'function'
@@ -5264,7 +5537,7 @@ function renderTradeSimulationTable() {
     const tr = document.createElement('tr');
     tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition';
     tr.setAttribute('data-sim-row-id', row.id);
-    tr.innerHTML = `
+    mppSafeSetDom(tr, `
       <td class="py-1.5 px-3 sticky-col-mobile max-w-[148px] sm:max-w-none bg-white dark:bg-dark-card">
         <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
           <span class="truncate">${m.sym}</span>
@@ -5335,7 +5608,7 @@ function renderTradeSimulationTable() {
           </button>
         </div>
       </td>
-    `;
+    `);
     tbody.appendChild(tr);
   });
 
@@ -5504,12 +5777,12 @@ function renderAnnualTradeScorecard() {
   }
 
   if (rows.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="10" class="py-6 px-4 text-center text-slate-400">Record buy/sell trades or dividends to see your periodic scorecard.</td></tr>';
-    if (tfoot) tfoot.innerHTML = '';
+    mppSafeSetDom(tbody, '<tr><td colspan="10" class="py-6 px-4 text-center text-slate-400">Record buy/sell trades or dividends to see your periodic scorecard.</td></tr>');
+    if (tfoot) tfoot.textContent = '';
     return;
   }
 
-  tbody.innerHTML = rows.map(r => {
+  mppSafeSetDom(tbody, rows.map(r => {
     const uCls = r.unrealizedPnlBase >= 0 ? 'text-emerald-500' : 'text-rose-500';
     const rCls = r.realizedPnlBase >= 0 ? 'text-emerald-500' : 'text-rose-500';
     const totCls = r.totalCashGainBase >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500';
@@ -5548,13 +5821,13 @@ function renderAnnualTradeScorecard() {
         </td>
       </tr>
     `;
-  }).join('');
+  }).join(''));
 
   if (tfoot) {
     const totUCls = totals.unrealizedPnlBase >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500';
     const totRCls = totals.realizedPnlBase >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500';
     const totGCls = totals.totalCashGainBase >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500';
-    tfoot.innerHTML = `
+    mppSafeSetDom(tfoot, `
       <tr>
         <td class="py-2 px-3 sticky-col-mobile bg-indigo-50 dark:bg-slate-900 font-extrabold text-slate-900 dark:text-white">${rangeLabel}</td>
         <td class="py-2 px-3 text-center font-mono">${totals.buys}B / ${totals.sells}S</td>
@@ -5567,7 +5840,7 @@ function renderAnnualTradeScorecard() {
         <td class="py-2 px-3 text-right num-font text-slate-500 dark:text-slate-400">${hideMoney ? '••••' : (totals.feesBase >= 0.005 ? Fin.currency(totals.feesBase, false, baseCurr) : '-')}</td>
         <td class="py-2 px-3 text-center font-mono">${totals.winRatePct !== null ? `${totals.winRatePct.toFixed(0)}% (${totals.wins}/${totals.wins + totals.losses})` : '-'}</td>
       </tr>
-    `;
+    `);
   }
 }
 window.renderAnnualTradeScorecard = renderAnnualTradeScorecard;
@@ -5720,7 +5993,7 @@ function attachSectorDragHandlers(rowEl, sectorName, containerEl, attrName, getV
       rowEl.classList.add('sector-dragging-row', 'opacity-50');
       touchGhost = document.createElement('div');
       touchGhost.className = 'fixed z-[9999] pointer-events-none px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold shadow-xl flex items-center gap-1.5 opacity-95';
-      touchGhost.innerHTML = `<i class="fa-solid fa-grip-vertical text-[10px]"></i><span>${sectorName}</span>`;
+      mppSafeSetDom(touchGhost, `<i class="fa-solid fa-grip-vertical text-[10px]"></i><span>${sectorName}</span>`);
       touchGhost.style.left = `${Math.max(8, t.clientX - 40)}px`;
       touchGhost.style.top = `${Math.max(8, t.clientY - 22)}px`;
       document.body.appendChild(touchGhost);
@@ -5998,7 +6271,7 @@ function renderMonthlyTradeMatrix() {
   const sortedSectors = Object.values(sectorMap).sort((a, b) => compareSectorsByUserOrder(a.key, b.key, a.isEtf, b.isEtf));
   if (sortedSectors.length === 0) {
     const rangeMsg = tradeMatrixMonths > 0 ? ` in the last ${tradeMatrixMonths / 12} year(s)` : '';
-    box.innerHTML = `<div class="py-8 px-4 text-center text-xs text-slate-400">No Buy or Sell transactions found${rangeMsg}.</div>`;
+    mppSafeSetDom(box, `<div class="py-8 px-4 text-center text-xs text-slate-400">No Buy or Sell transactions found${rangeMsg}.</div>`);
     return;
   }
 
@@ -6092,7 +6365,7 @@ function renderMonthlyTradeMatrix() {
     ${grandSell > 0 ? `<div class="text-rose-500">${hideMoney ? '••••' : '-' + Fin.currency(grandSell, false, baseCurr)}</div>` : ''}
   </td></tr></tfoot></table>`;
 
-  box.innerHTML = htmlStr;
+  mppSafeSetDom(box, htmlStr);
 
   const matrixTbody = box.querySelector('#trade-matrix-tbody');
   if (matrixTbody) {
