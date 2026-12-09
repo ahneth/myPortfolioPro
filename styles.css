@@ -672,3 +672,48 @@ html, body { min-height: 100dvh; }
     box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
   }
 }
+
+
+/* v1.4.3 MPP-143-01 & MPP-143-02: Minimal-Copy 1-Tap Header Clarity, Mobile (360-430px) Sticky Table Headers & Submenu Ergonomics */
+#mpp-mobile-portfolio-submenu {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+#mpp-mobile-portfolio-submenu::-webkit-scrollbar { display: none; }
+#mpp-mobile-portfolio-submenu [data-subtab] {
+  min-height: 36px;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+#mpp-mobile-portfolio-submenu [data-subtab]:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+#tab-content-holdings thead th,
+#tab-content-watchlist thead th,
+#tab-content-dividends thead th {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  backdrop-filter: blur(8px);
+}
+@media (max-width: 767px) {
+  #tab-content-holdings table th:first-child,
+  #tab-content-holdings table tbody td:first-child,
+  #tab-content-dividends table th:first-child,
+  #tab-content-dividends table tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background-color: #0f172a;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
+  }
+  #tab-content-holdings .overflow-x-auto,
+  #tab-content-watchlist .overflow-x-auto,
+  #tab-content-dividends .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+}

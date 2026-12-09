@@ -1,10 +1,11 @@
-// Version: 1.4.1 | Last Modified: 2026-12-08 22:22 HKT | File: pro_wiring.js | App: myPortfolioPro
+// Version: 1.4.3 | Last Modified: 2026-12-09 22:03 HKT | File: pro_wiring.js | App: myPortfolioPro
 /**
  * File: pro_wiring.js
- * Description: External deferred controller wiring #mpp-mobile-portfolio-submenu and
- *              the 4 myPortfolioPro analytical tabs (Research, Sectors, Macro, Quant Lab).
+ * Description: External deferred controller wiring #mpp-mobile-portfolio-submenu,
+ *              all 47 data-mpp-act controls in index.html, and the 4 myPortfolioPro
+ *              analytical tabs (Research, Sectors, Macro, Quant Lab).
  */
-(function wirePortfolioProV140() {
+(function wirePortfolioProV142() {
   'use strict';
   var lastBars = [];
 
@@ -86,7 +87,6 @@
     }
   }
 
-
   var VALUATION_PRESETS = {
     conservative: { growth: '6.0', discount: '10.5', terminal: '2.0', graham: '18.0' },
     base:         { growth: '10.0', discount: '9.0', terminal: '2.5', graham: '22.5' },
@@ -112,7 +112,102 @@
   }
   window.applyValuationPreset = applyValuationPreset;
 
+  function dispatchMppAction(act, arg1, arg2, el) {
+    switch (act) {
+      case 'switch-tab':
+        if (typeof window.switchTab === 'function') window.switchTab(arg1);
+        break;
+      case 'sync-fx':
+        if (typeof window.syncLiveFxRatesFromCloudflare === 'function') window.syncLiveFxRatesFromCloudflare(true);
+        break;
+      case 'open-trade-modal':
+        if (typeof window.openTradeModal === 'function') window.openTradeModal(arg1, arg2);
+        break;
+      case 'set-scorecard-granularity':
+        if (typeof window.setScorecardGranularity === 'function') window.setScorecardGranularity(arg1);
+        break;
+      case 'set-corr-months':
+        if (typeof window.setCorrHeatmapMonths === 'function') window.setCorrHeatmapMonths(Number(arg1));
+        break;
+      case 'toggle-chart-overlay':
+        if (typeof window.toggleChartOverlay === 'function') window.toggleChartOverlay(arg1, arg2);
+        break;
+      case 'save-quick-pins':
+        if (typeof window.saveInlineQuickPins === 'function') window.saveInlineQuickPins(arg1);
+        break;
+      case 'snap-quick-pins':
+        if (typeof window.snapInlineQuickPinsToRec === 'function') window.snapInlineQuickPinsToRec(arg1);
+        break;
+      case 'clear-quick-pins':
+        if (typeof window.clearInlineQuickPins === 'function') window.clearInlineQuickPins(arg1);
+        break;
+      case 'set-trade-matrix-period':
+        if (typeof window.setTradeMatrixPeriod === 'function') window.setTradeMatrixPeriod(arg1);
+        break;
+      case 'collapse-trade-matrix':
+        if (typeof window.collapseAllTradeMatrixSectors === 'function') window.collapseAllTradeMatrixSectors();
+        break;
+      case 'expand-trade-matrix':
+        if (typeof window.expandAllTradeMatrixSectors === 'function') window.expandAllTradeMatrixSectors();
+        break;
+      case 'set-trade-matrix-months':
+        if (typeof window.setTradeMatrixMonths === 'function') window.setTradeMatrixMonths(Number(arg1));
+        break;
+      case 'set-div-ticker-filter':
+        if (typeof window.setProjectedDivTickerFilter === 'function') window.setProjectedDivTickerFilter(el ? el.value : '');
+        break;
+      case 'set-fund-sectors-collapsed':
+        if (typeof window.setAllFundamentalsSectorsCollapsed === 'function') window.setAllFundamentalsSectorsCollapsed(arg1 === 'true');
+        break;
+      case 'drawer-switch-tab':
+        if (typeof window.switchTab === 'function') window.switchTab(arg1);
+        if (typeof window.closeModal === 'function') window.closeModal('mobile-more-drawer');
+        break;
+      case 'drawer-toggle-privacy':
+        if (typeof window.togglePrivacyMode === 'function') window.togglePrivacyMode();
+        if (typeof window.closeModal === 'function') window.closeModal('mobile-more-drawer');
+        break;
+      case 'drawer-open-rebalance':
+        if (typeof window.openRebalanceModal === 'function') window.openRebalanceModal();
+        if (typeof window.closeModal === 'function') window.closeModal('mobile-more-drawer');
+        break;
+      case 'copy-rec-targets':
+        if (typeof window.copyRecommendedToCustomInModal === 'function') window.copyRecommendedToCustomInModal(arg1);
+        break;
+      case 'clear-custom-targets':
+        if (typeof window.clearCustomTargetsInModal === 'function') window.clearCustomTargetsInModal(arg1);
+        break;
+      case 'view-holding-tx':
+        if (typeof window.viewTransactionsForHoldingModal === 'function') window.viewTransactionsForHoldingModal();
+        break;
+      default:
+        break;
+    }
+  }
+  window.dispatchMppAction = dispatchMppAction;
+
   function init() {
+    document.addEventListener('click', function (e) {
+      var target = e.target && e.target.closest ? e.target.closest('[data-mpp-act]') : null;
+      if (!target || target.tagName === 'SELECT') return;
+      dispatchMppAction(
+        target.getAttribute('data-mpp-act'),
+        target.getAttribute('data-mpp-arg'),
+        target.getAttribute('data-mpp-arg2'),
+        target
+      );
+    });
+    document.addEventListener('change', function (e) {
+      var target = e.target && e.target.closest ? e.target.closest('select[data-mpp-act]') : null;
+      if (!target) return;
+      dispatchMppAction(
+        target.getAttribute('data-mpp-act'),
+        target.getAttribute('data-mpp-arg'),
+        target.getAttribute('data-mpp-arg2'),
+        target
+      );
+    });
+
     document.querySelectorAll('#mpp-mobile-portfolio-submenu [data-subtab]').forEach(function (b) {
       b.addEventListener('click', function () {
         var target = b.getAttribute('data-subtab');

@@ -251,7 +251,7 @@
           </div>
 
           <!-- v3.8.0 Backup Age Reminder Pill -->
-          <button id="backup-age-pill" type="button" class="hidden sm:inline-flex items-center gap-1.5 h-7 sm:h-9 px-2.5 rounded-lg border border-slate-200 dark:border-dark-border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold transition whitespace-nowrap" title="Last backup age — click to open Excel Backup &amp; Cross-Device Sync">
+          <button data-mpp-act="switch-tab" data-mpp-arg="settings" id="backup-age-pill" type="button" class="hidden sm:inline-flex items-center gap-1.5 h-7 sm:h-9 px-2.5 rounded-lg border border-slate-200 dark:border-dark-border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold transition whitespace-nowrap" title="Last backup age — click to open Excel Backup &amp; Cross-Device Sync">
             <i id="backup-age-icon" class="fa-solid fa-cloud-arrow-up text-amber-500"></i>
             <span id="backup-age-text">Backup</span>
           </button>
@@ -494,7 +494,7 @@
         <div class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border px-3.5 py-2.5 rounded-xl shadow-sm col-span-2 sm:col-span-1">
           <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between">
             <span>Live FX Rates</span>
-            <button type="button" class="text-[10px] text-brand-500 hover:underline font-semibold" title="Sync live FX rates now"><i class="fa-solid fa-rotate"></i></button>
+            <button data-mpp-act="sync-fx" type="button" class="text-[10px] text-brand-500 hover:underline font-semibold" title="Sync live FX rates now"><i class="fa-solid fa-rotate"></i></button>
           </div>
           <div id="risk-stat-fx" class="text-xs sm:text-sm font-bold num-font text-slate-900 dark:text-white mt-1">USD 7.85 · GBP 10.00</div>
           <div id="risk-stat-fx-sub" class="text-[10px] text-slate-400 truncate">Auto-synced daily</div>
@@ -547,7 +547,7 @@
           <div id="chart-history-empty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 text-slate-400 text-sm bg-white/80 dark:bg-dark-card/80">
             <i class="fa-solid fa-chart-line text-4xl mb-2 opacity-40"></i>
             <span id="chart-history-empty-text">Record a stock trade (e.g. 2800.HK or VOO) to view your monthly portfolio balance and accumulative total return.</span>
-            <button type="button" class="mt-3 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-brand-600 hover:bg-brand-500 text-white transition shadow-sm">
+            <button data-mpp-act="open-trade-modal" data-mpp-arg="2800.HK" data-mpp-arg2="BUY" type="button" class="mt-3 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-brand-600 hover:bg-brand-500 text-white transition shadow-sm">
               + Record First Trade
             </button>
           </div>
@@ -599,9 +599,9 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs">
-              <button type="button" data-scorecard-mode="monthly" class="scorecard-mode-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">Monthly</button>
-              <button type="button" data-scorecard-mode="quarterly" class="scorecard-mode-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">Quarterly</button>
-              <button type="button" data-scorecard-mode="yearly" class="scorecard-mode-btn px-2.5 py-1 rounded-md font-semibold bg-white dark:bg-dark-card shadow text-slate-900 dark:text-white transition">Yearly</button>
+              <button data-mpp-act="set-scorecard-granularity" data-mpp-arg="monthly" type="button" data-scorecard-mode="monthly" class="scorecard-mode-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">Monthly</button>
+              <button data-mpp-act="set-scorecard-granularity" data-mpp-arg="quarterly" type="button" data-scorecard-mode="quarterly" class="scorecard-mode-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">Quarterly</button>
+              <button data-mpp-act="set-scorecard-granularity" data-mpp-arg="yearly" type="button" data-scorecard-mode="yearly" class="scorecard-mode-btn px-2.5 py-1 rounded-md font-semibold bg-white dark:bg-dark-card shadow text-slate-900 dark:text-white transition">Yearly</button>
             </div>
           </div>
         </div>
@@ -656,7 +656,7 @@
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
                 <i class="fa-solid fa-gauge-Simple-high text-indigo-500"></i> Annualized Return (XIRR &amp; Real XIRR)
               </h3>
-              <button type="button" id="stat-inflation-badge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 hover:underline" title="Configure Inflation Rate in Settings">CPI 2.2%</button>
+              <button data-mpp-act="switch-tab" data-mpp-arg="settings" type="button" id="stat-inflation-badge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 hover:underline" title="Configure Inflation Rate in Settings">CPI 2.2%</button>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -738,9 +738,9 @@
               <p class="text-[11px] text-slate-500 dark:text-slate-400">Pairwise monthly return correlation (top 12 active holdings) &bull; Rose = high overlap, Teal = diversifier</p>
             </div>
             <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-[11px] self-start sm:self-auto">
-              <button type="button" data-corr-range="12" class="corr-range-btn px-2 py-0.5 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">1-Y</button>
-              <button type="button" data-corr-range="36" class="corr-range-btn px-2 py-0.5 rounded-md font-semibold bg-white dark:bg-dark-card shadow text-slate-900 dark:text-white transition">3-Y</button>
-              <button type="button" data-corr-range="60" class="corr-range-btn px-2 py-0.5 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">5-Y</button>
+              <button data-mpp-act="set-corr-months" data-mpp-arg="12" type="button" data-corr-range="12" class="corr-range-btn px-2 py-0.5 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">1-Y</button>
+              <button data-mpp-act="set-corr-months" data-mpp-arg="36" type="button" data-corr-range="36" class="corr-range-btn px-2 py-0.5 rounded-md font-semibold bg-white dark:bg-dark-card shadow text-slate-900 dark:text-white transition">3-Y</button>
+              <button data-mpp-act="set-corr-months" data-mpp-arg="60" type="button" data-corr-range="60" class="corr-range-btn px-2 py-0.5 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">5-Y</button>
             </div>
           </div>
           <div id="corr-heatmap-insights" class="mt-2.5 flex flex-wrap items-center gap-1.5"></div>
@@ -877,11 +877,11 @@
             <p id="holdings-chart-stock-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Click any stock row in Holdings above to inspect its monthly closing price trend</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <button type="button" class="btn-toggle-chart-sma px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40 transition" title="Toggle SMA 20/50/200 Moving Average Overlays">SMA Overlays</button>
-            <button type="button" class="btn-toggle-chart-reg px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/40 transition" title="Toggle 12M Log-Linear Regression Trend Channel">12M Reg Channel</button>
-            <button type="button" class="btn-toggle-chart-cushion px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 transition" title="Toggle Profit/Loss Cushion shading vs. Avg Cost">P/L Cushion</button>
-            <button type="button" class="btn-toggle-chart-div px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/40 transition" title="Toggle Ex-Dividend Markers (D) on chart">Div (D)</button>
-            <button type="button" class="btn-toggle-chart-vol px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/40 transition" title="Toggle Monthly Trade Volume Bars at bottom of chart">Vol</button>
+            <button data-mpp-act="toggle-chart-overlay" data-mpp-arg="sma" data-mpp-arg2="holdings" type="button" class="btn-toggle-chart-sma px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40 transition" title="Toggle SMA 20/50/200 Moving Average Overlays">SMA Overlays</button>
+            <button data-mpp-act="toggle-chart-overlay" data-mpp-arg="reg" data-mpp-arg2="holdings" type="button" class="btn-toggle-chart-reg px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/40 transition" title="Toggle 12M Log-Linear Regression Trend Channel">12M Reg Channel</button>
+            <button data-mpp-act="toggle-chart-overlay" data-mpp-arg="cushion" data-mpp-arg2="holdings" type="button" class="btn-toggle-chart-cushion px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40 transition" title="Toggle Profit/Loss Cushion shading vs. Avg Cost">P/L Cushion</button>
+            <button data-mpp-act="toggle-chart-overlay" data-mpp-arg="div" data-mpp-arg2="holdings" type="button" class="btn-toggle-chart-div px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/40 transition" title="Toggle Ex-Dividend Markers (D) on chart">Div (D)</button>
+            <button data-mpp-act="toggle-chart-overlay" data-mpp-arg="vol" data-mpp-arg2="holdings" type="button" class="btn-toggle-chart-vol px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/40 transition" title="Toggle Monthly Trade Volume Bars at bottom of chart">Vol</button>
             <button type="button" id="btn-close-holdings-chart" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Hide Chart">
               <i class="fa-solid fa-xmark"></i>
             </button>
@@ -893,9 +893,9 @@
           <span class="font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1"><i class="fa-solid fa-thumbtack text-amber-500"></i> Quick Pins:</span>
           <label class="inline-flex items-center gap-1 text-pink-500 font-semibold">Sell <input type="number" step="any" min="0" id="holdings-qpin-sell" placeholder="Auto" class="w-20 px-1.5 py-0.5 rounded bg-slate-50 dark:bg-dark-input border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white num-font text-[11px]"></label>
           <label class="inline-flex items-center gap-1 text-red-600 dark:text-red-400 font-semibold">Stop <input type="number" step="any" min="0" id="holdings-qpin-stop" placeholder="Auto" class="w-20 px-1.5 py-0.5 rounded bg-slate-50 dark:bg-dark-input border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white num-font text-[11px]"></label>
-          <button type="button" class="px-2.5 py-0.5 rounded bg-brand-600 hover:bg-brand-500 text-white font-semibold transition">Save Pins</button>
-          <button type="button" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 border border-sky-500/30 font-semibold transition" title="Fill with current quant recommended levels">Snap Rec</button>
-          <button type="button" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 font-semibold transition">Clear</button>
+          <button data-mpp-act="save-quick-pins" data-mpp-arg="holdings" type="button" class="px-2.5 py-0.5 rounded bg-brand-600 hover:bg-brand-500 text-white font-semibold transition">Save Pins</button>
+          <button data-mpp-act="snap-quick-pins" data-mpp-arg="holdings" type="button" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 border border-sky-500/30 font-semibold transition" title="Fill with current quant recommended levels">Snap Rec</button>
+          <button data-mpp-act="clear-quick-pins" data-mpp-arg="holdings" type="button" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 font-semibold transition">Clear</button>
         </div>
         <div id="holdings-chart-legend" class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 text-[10.5px]"></div>
       </div>
@@ -983,23 +983,23 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs">
-              <button type="button" data-matrix-period="monthly" class="matrix-period-btn px-2.5 py-1 rounded-md font-semibold bg-white dark:bg-dark-card shadow text-slate-900 dark:text-white transition">Monthly</button>
-              <button type="button" data-matrix-period="quarterly" class="matrix-period-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">Quarterly</button>
-              <button type="button" data-matrix-period="yearly" class="matrix-period-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">Yearly</button>
+              <button data-mpp-act="set-trade-matrix-period" data-mpp-arg="monthly" type="button" data-matrix-period="monthly" class="matrix-period-btn px-2.5 py-1 rounded-md font-semibold bg-white dark:bg-dark-card shadow text-slate-900 dark:text-white transition">Monthly</button>
+              <button data-mpp-act="set-trade-matrix-period" data-mpp-arg="quarterly" type="button" data-matrix-period="quarterly" class="matrix-period-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">Quarterly</button>
+              <button data-mpp-act="set-trade-matrix-period" data-mpp-arg="yearly" type="button" data-matrix-period="yearly" class="matrix-period-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">Yearly</button>
             </div>
             <div class="flex items-center gap-1.5 text-xs">
-              <button type="button" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1" title="Collapse all sector groups">
+              <button data-mpp-act="collapse-trade-matrix" type="button" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1" title="Collapse all sector groups">
                 <i class="fa-solid fa-compress text-[10px]"></i> Collapse All
               </button>
-              <button type="button" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1" title="Expand all sector groups to show tickers">
+              <button data-mpp-act="expand-trade-matrix" type="button" class="px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1" title="Expand all sector groups to show tickers">
                 <i class="fa-solid fa-expand text-[10px]"></i> Expand All
               </button>
             </div>
             <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs">
-              <button type="button" data-matrix-range="12" class="matrix-range-btn px-2.5 py-1 rounded-md font-semibold bg-white dark:bg-dark-card shadow text-slate-900 dark:text-white transition">1-Y</button>
-              <button type="button" data-matrix-range="24" class="matrix-range-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">2-Y</button>
-              <button type="button" data-matrix-range="36" class="matrix-range-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">3-Y</button>
-              <button type="button" data-matrix-range="0" class="matrix-range-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">ALL</button>
+              <button data-mpp-act="set-trade-matrix-months" data-mpp-arg="12" type="button" data-matrix-range="12" class="matrix-range-btn px-2.5 py-1 rounded-md font-semibold bg-white dark:bg-dark-card shadow text-slate-900 dark:text-white transition">1-Y</button>
+              <button data-mpp-act="set-trade-matrix-months" data-mpp-arg="24" type="button" data-matrix-range="24" class="matrix-range-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">2-Y</button>
+              <button data-mpp-act="set-trade-matrix-months" data-mpp-arg="36" type="button" data-matrix-range="36" class="matrix-range-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">3-Y</button>
+              <button data-mpp-act="set-trade-matrix-months" data-mpp-arg="0" type="button" data-matrix-range="0" class="matrix-range-btn px-2.5 py-1 rounded-md font-semibold text-slate-500 dark:text-slate-400 transition">ALL</button>
             </div>
           </div>
         </div>
@@ -1155,7 +1155,7 @@
             <p class="text-xs text-slate-500 dark:text-slate-400">Actual logged payouts (solid) alongside next 12 months projected payouts (translucent) — defaults to 12M lookback + 12M projected; zoom or swipe to explore earlier history</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <select id="div-calendar-ticker-filter" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 cursor-pointer" title="Filter dividend cashflow by ticker">
+            <select data-mpp-act="set-div-ticker-filter" id="div-calendar-ticker-filter" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 cursor-pointer" title="Filter dividend cashflow by ticker">
               <option value="">All Tickers</option>
             </select>
             <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs">
@@ -1388,10 +1388,10 @@
             <p id="watchlist-chart-stock-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Click any stock row in Watchlist above to inspect its monthly closing price trend</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <button type="button" class="btn-toggle-chart-sma px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40 transition" title="Toggle SMA 20/50/200 Moving Average Overlays">SMA Overlays</button>
-            <button type="button" class="btn-toggle-chart-reg px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/40 transition" title="Toggle 12M Log-Linear Regression Trend Channel">12M Reg Channel</button>
-            <button type="button" class="btn-toggle-chart-div px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/40 transition" title="Toggle Ex-Dividend Markers (D) on chart">Div (D)</button>
-            <button type="button" class="btn-toggle-chart-vol px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/40 transition" title="Toggle Monthly Trade Volume Bars at bottom of chart">Vol</button>
+            <button data-mpp-act="toggle-chart-overlay" data-mpp-arg="sma" data-mpp-arg2="watchlist" type="button" class="btn-toggle-chart-sma px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40 transition" title="Toggle SMA 20/50/200 Moving Average Overlays">SMA Overlays</button>
+            <button data-mpp-act="toggle-chart-overlay" data-mpp-arg="reg" data-mpp-arg2="watchlist" type="button" class="btn-toggle-chart-reg px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-500/40 transition" title="Toggle 12M Log-Linear Regression Trend Channel">12M Reg Channel</button>
+            <button data-mpp-act="toggle-chart-overlay" data-mpp-arg="div" data-mpp-arg2="watchlist" type="button" class="btn-toggle-chart-div px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/40 transition" title="Toggle Ex-Dividend Markers (D) on chart">Div (D)</button>
+            <button data-mpp-act="toggle-chart-overlay" data-mpp-arg="vol" data-mpp-arg2="watchlist" type="button" class="btn-toggle-chart-vol px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/40 transition" title="Toggle Monthly Trade Volume Bars at bottom of chart">Vol</button>
             <button type="button" id="btn-close-watchlist-chart" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Hide Chart">
               <i class="fa-solid fa-xmark"></i>
             </button>
@@ -1404,9 +1404,9 @@
           <label class="inline-flex items-center gap-1 text-sky-500 font-semibold">Entry Alert <input type="number" step="any" min="0" id="watchlist-qpin-buy" placeholder="Optional" class="w-20 px-1.5 py-0.5 rounded bg-slate-50 dark:bg-dark-input border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white num-font text-[11px]"></label>
           <label class="inline-flex items-center gap-1 text-pink-500 font-semibold">Sell <input type="number" step="any" min="0" id="watchlist-qpin-sell" placeholder="Auto" class="w-20 px-1.5 py-0.5 rounded bg-slate-50 dark:bg-dark-input border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white num-font text-[11px]"></label>
           <label class="inline-flex items-center gap-1 text-red-600 dark:text-red-400 font-semibold">Stop <input type="number" step="any" min="0" id="watchlist-qpin-stop" placeholder="Auto" class="w-20 px-1.5 py-0.5 rounded bg-slate-50 dark:bg-dark-input border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white num-font text-[11px]"></label>
-          <button type="button" class="px-2.5 py-0.5 rounded bg-purple-600 hover:bg-purple-500 text-white font-semibold transition">Save Pins</button>
-          <button type="button" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 border border-sky-500/30 font-semibold transition" title="Fill with current quant recommended levels">Snap Rec</button>
-          <button type="button" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 font-semibold transition">Clear</button>
+          <button data-mpp-act="save-quick-pins" data-mpp-arg="watchlist" type="button" class="px-2.5 py-0.5 rounded bg-purple-600 hover:bg-purple-500 text-white font-semibold transition">Save Pins</button>
+          <button data-mpp-act="snap-quick-pins" data-mpp-arg="watchlist" type="button" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 border border-sky-500/30 font-semibold transition" title="Fill with current quant recommended levels">Snap Rec</button>
+          <button data-mpp-act="clear-quick-pins" data-mpp-arg="watchlist" type="button" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-rose-500 font-semibold transition">Clear</button>
         </div>
         <div id="watchlist-chart-legend" class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 text-[10.5px]"></div>
       </div>
@@ -1458,8 +1458,8 @@
             <button id="mpp-preset-growth" type="button" data-preset="growth" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-semibold transition">Growth</button>
           </div>
           <div class="flex items-center gap-1.5 ml-auto">
-            <button id="btn-fund-expand-all" type="button" class="px-2 py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition">Expand All</button>
-            <button id="btn-fund-collapse-all" type="button" class="px-2 py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition">Collapse All</button>
+            <button data-mpp-act="set-fund-sectors-collapsed" data-mpp-arg="false" id="btn-fund-expand-all" type="button" class="px-2 py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition">Expand All</button>
+            <button data-mpp-act="set-fund-sectors-collapsed" data-mpp-arg="true" id="btn-fund-collapse-all" type="button" class="px-2 py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold transition">Collapse All</button>
           </div>
         </div>
 
@@ -2329,25 +2329,25 @@
       </div>
 
       <div class="grid grid-cols-3 gap-2.5">
-        <button type="button" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex flex-col items-center gap-1.5 text-center transition hover:border-brand-500/40">
+        <button data-mpp-act="drawer-switch-tab" data-mpp-arg="news" type="button" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex flex-col items-center gap-1.5 text-center transition hover:border-brand-500/40">
           <i class="fa-solid fa-newspaper text-indigo-500 text-lg"></i>
           <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">News &amp; Catalysts</span>
         </button>
-        <button type="button" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex flex-col items-center gap-1.5 text-center transition hover:border-brand-500/40">
+        <button data-mpp-act="drawer-switch-tab" data-mpp-arg="settings" type="button" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex flex-col items-center gap-1.5 text-center transition hover:border-brand-500/40">
           <i class="fa-solid fa-sliders text-purple-500 text-lg"></i>
           <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">API &amp; Settings</span>
         </button>
-        <button type="button" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex flex-col items-center gap-1.5 text-center transition hover:border-brand-500/40">
+        <button data-mpp-act="drawer-switch-tab" data-mpp-arg="logs" type="button" class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex flex-col items-center gap-1.5 text-center transition hover:border-brand-500/40">
           <i class="fa-solid fa-terminal text-emerald-500 text-lg"></i>
           <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Runtime Logs</span>
         </button>
       </div>
 
       <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-        <button type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold text-slate-700 dark:text-slate-300">
+        <button data-mpp-act="drawer-toggle-privacy" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold text-slate-700 dark:text-slate-300">
           <i class="fa-solid fa-eye-slash text-brand-500"></i> Toggle Privacy ($)
         </button>
-        <button type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600/15 text-purple-600 dark:text-purple-400 font-semibold border border-purple-500/30">
+        <button data-mpp-act="drawer-open-rebalance" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600/15 text-purple-600 dark:text-purple-400 font-semibold border border-purple-500/30">
           <i class="fa-solid fa-wand-magic-sparkles"></i> Rebalance
         </button>
       </div>
@@ -2587,10 +2587,10 @@
               <i class="fa-solid fa-thumbtack text-purple-500"></i> Custom Target &amp; Stop Levels <span class="text-[10px] font-normal text-slate-400">(Optional)</span>
             </span>
             <div class="flex items-center gap-1.5">
-              <button type="button" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 border border-sky-500/30 text-[10px] font-semibold transition" title="Copy today's calculated Recommended levels into the Custom fields below">
+              <button data-mpp-act="copy-rec-targets" data-mpp-arg="watchlist" type="button" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 border border-sky-500/30 text-[10px] font-semibold transition" title="Copy today's calculated Recommended levels into the Custom fields below">
                 <i class="fa-solid fa-copy mr-0.5"></i>Copy Recommended
               </button>
-              <button type="button" class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 text-[10px] font-semibold transition">
+              <button data-mpp-act="clear-custom-targets" data-mpp-arg="watchlist" type="button" class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 text-[10px] font-semibold transition">
                 Clear
               </button>
             </div>
@@ -2690,10 +2690,10 @@
               <i class="fa-solid fa-thumbtack text-amber-500"></i> Custom Target &amp; Stop Levels <span class="text-[10px] font-normal text-slate-400">(Optional)</span>
             </span>
             <div class="flex items-center gap-1.5">
-              <button type="button" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 border border-sky-500/30 text-[10px] font-semibold transition" title="Copy today's calculated Recommended levels into the Custom fields below">
+              <button data-mpp-act="copy-rec-targets" data-mpp-arg="holding" type="button" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 border border-sky-500/30 text-[10px] font-semibold transition" title="Copy today's calculated Recommended levels into the Custom fields below">
                 <i class="fa-solid fa-copy mr-0.5"></i>Copy Recommended
               </button>
-              <button type="button" class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 text-[10px] font-semibold transition">
+              <button data-mpp-act="clear-custom-targets" data-mpp-arg="holding" type="button" class="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300 text-[10px] font-semibold transition">
                 Clear
               </button>
             </div>
@@ -2713,7 +2713,7 @@
 
         <div class="flex items-center justify-between text-[11px] text-slate-500">
           <span>Need to edit individual trade dates or lots?</span>
-          <button type="button" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">
+          <button data-mpp-act="view-holding-tx" type="button" class="text-brand-600 dark:text-brand-400 hover:underline font-semibold">
             Edit Transactions &rarr;
           </button>
         </div>

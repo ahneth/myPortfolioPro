@@ -3,9 +3,29 @@ function mppSafeSetDom(el, htmlStr) {
   if (!el) return;
   if (!htmlStr) { el.textContent = ''; return; }
   if (typeof DOMParser === 'function') {
-    const doc = new DOMParser().parseFromString(String(htmlStr), 'text/html');
+    const raw = String(htmlStr);
+    const cleaned = raw.replace(/^\s*(<!--[\s\S]*?-->\s*)*/g, '');
+    const tagMatch = cleaned.match(/^<([a-zA-Z0-9]+)/);
+    const firstTag = tagMatch ? tagMatch[1].toLowerCase() : '';
+    const elTag = (el.tagName || '').toLowerCase();
+    let wrapOpen = '', wrapClose = '', selector = '';
+    if (firstTag === 'tr' || (!firstTag && (elTag === 'tbody' || elTag === 'thead' || elTag === 'tfoot'))) {
+      wrapOpen = '<table><tbody>'; wrapClose = '</tbody></table>'; selector = 'tbody';
+    } else if (firstTag === 'td' || firstTag === 'th' || (!firstTag && elTag === 'tr')) {
+      const rowParent = (elTag === 'thead' || firstTag === 'th') ? 'thead' : 'tbody';
+      wrapOpen = `<table><${rowParent}><tr>`; wrapClose = `</tr></${rowParent}></table>`; selector = 'tr';
+    } else if (['tbody', 'thead', 'tfoot', 'colgroup', 'caption'].includes(firstTag) || (!firstTag && elTag === 'table')) {
+      wrapOpen = '<table>'; wrapClose = '</table>'; selector = 'table';
+    } else if (firstTag === 'col' || (!firstTag && elTag === 'colgroup')) {
+      wrapOpen = '<table><colgroup>'; wrapClose = '</colgroup></table>'; selector = 'colgroup';
+    } else if (firstTag === 'option' || firstTag === 'optgroup' || (!firstTag && elTag === 'select')) {
+      wrapOpen = '<select>'; wrapClose = '</select>'; selector = 'select';
+    }
+    const doc = new DOMParser().parseFromString(wrapOpen + raw + wrapClose, 'text/html');
     doc.querySelectorAll('script').forEach(s => s.remove());
-    el.replaceChildren(...Array.from(doc.body.childNodes));
+    const container = selector ? doc.querySelector(selector) : doc.body;
+    const nodes = container ? Array.from(container.childNodes) : Array.from(doc.body.childNodes);
+    el.replaceChildren(...nodes);
   } else {
     el.textContent = String(htmlStr).replace(/<[^>]+>/g, '');
   }
